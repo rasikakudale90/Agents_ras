@@ -25,6 +25,7 @@ import { useWorkspace } from "@/components/layout/workspace-context";
 import { Button } from "@/components/ui/button";
 import { InlineError } from "@/components/ui/inline-error";
 import { Sheet } from "@/components/ui/sheet";
+import { SpeakerButton } from "@/components/ui/speaker-button";
 import { AgentActivityScribble } from "./agent-activity-scribble";
 import { AgentOrbFallback, type AgentOrbState } from "./agent-orb-fallback";
 import { ChatComposer } from "./chat-composer";
@@ -453,15 +454,24 @@ export function AgentWorkspace() {
                     ) : null}
 
                     {msg.text ? (
-                      <div
-                        className={cn(
-                          "max-w-[88%] rounded-[18px] px-4 py-3 text-[14.5px] leading-[1.55] whitespace-pre-wrap break-words",
-                          msg.role === "user"
-                            ? "bg-[var(--color-navy)] text-white shadow-xs"
-                            : "border border-[var(--color-border)] bg-[var(--color-surface-solid)] text-[var(--color-ink)] shadow-[var(--shadow-tile)]",
-                        )}
-                      >
-                        {msg.text}
+                      <div className="flex max-w-[92%] items-end gap-1.5">
+                        <div
+                          className={cn(
+                            "rounded-[18px] px-4 py-3 text-[14.5px] leading-[1.55] whitespace-pre-wrap break-words",
+                            msg.role === "user"
+                              ? "bg-[var(--color-navy)] text-white shadow-xs"
+                              : "border border-[var(--color-border)] bg-[var(--color-surface-solid)] text-[var(--color-ink)] shadow-[var(--shadow-tile)]",
+                          )}
+                        >
+                          {msg.text}
+                        </div>
+                        {msg.role === "assistant" && !streaming ? (
+                          <SpeakerButton
+                            text={msg.text}
+                            label="Read assistant reply aloud"
+                            className="h-8 w-8 shrink-0"
+                          />
+                        ) : null}
                       </div>
                     ) : null}
 

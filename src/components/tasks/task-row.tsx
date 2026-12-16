@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatDueDate, isTaskOverdue } from "@/features/tasks/date-format";
 import type { TaskDTO, TaskPriority } from "@/features/tasks/types";
+import { SpeakerButton } from "@/components/ui/speaker-button";
 
 interface TaskRowProps {
   task: TaskDTO;
@@ -148,7 +149,11 @@ export function TaskRow({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center justify-end gap-1.5 sm:pt-0.5">
+      <div className="flex shrink-0 items-center justify-end gap-1 sm:pt-0.5">
+        <SpeakerButton
+          text={`${task.title}${task.description ? `. ${task.description}` : ""}`}
+          label={`Read "${task.title}" aloud`}
+        />
         <button
           type="button"
           onClick={() => onEdit(task)}
