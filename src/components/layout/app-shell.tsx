@@ -7,7 +7,7 @@ import useSWR from "swr";
 import { CheckSquare, CircleDot, Globe, History, Settings2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LANGUAGE_OPTIONS, type AppLanguage } from "@/lib/i18n";
-import { isSpeechSupported } from "@/lib/speech";
+import { isSpeechSupported, speakText } from "@/lib/speech";
 import { apiFetch } from "@/features/shared/api-client";
 import { Dialog } from "@/components/ui/dialog";
 import { useWorkspace } from "./workspace-context";
@@ -312,19 +312,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <p className="mt-0.5 text-[12px] text-[var(--color-text-secondary)]">
               Auto-selects your device&apos;s best Indian / Hindi / Marathi voice.
             </p>
-            <select
-              id="speaker-voice-select"
-              value={preferredVoiceURI}
-              onChange={(e) => setPreferredVoiceURI(e.target.value)}
-              className="mt-2 h-9 w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white px-2.5 text-[13px] text-[var(--color-ink)] focus:border-[var(--color-border-focus)] focus:outline-none"
-            >
-              <option value="">Auto (Best Indian voice)</option>
-              {voices.map((v) => (
-                <option key={v.voiceURI} value={v.voiceURI}>
-                  {v.name} ({v.lang})
-                </option>
-              ))}
-            </select>
+            <div className="mt-2 flex items-center gap-2">
+              <select
+                id="speaker-voice-select"
+                value={preferredVoiceURI}
+                onChange={(e) => setPreferredVoiceURI(e.target.value)}
+                className="h-9 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white px-2.5 text-[13px] text-[var(--color-ink)] focus:border-[var(--color-border-focus)] focus:outline-none"
+              >
+                <option value="">Auto (Best Indian voice)</option>
+                {voices.map((v) => (
+                  <option key={v.voiceURI} value={v.voiceURI}>
+                    {v.name} ({v.lang})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() =>
+                  speakText("Suresh sir ke sath dinner at 8pm", {
+                    preferredLanguage: language,
+                    preferredVoiceURI: preferredVoiceURI || undefined,
+                  })
+                }
+                className="h-9 shrink-0 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-3 text-[12px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] cursor-pointer"
+              >
+                Test
+              </button>
+            </div>
           </div>
 
           <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] p-4 text-[13px]">

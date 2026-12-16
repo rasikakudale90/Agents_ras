@@ -36,14 +36,19 @@ export function detectSpeechLang(text: string, preferredLanguage: AppLanguage = 
     return "hi-IN";
   }
 
-  if (preferredLanguage === "hinglish" || preferredLanguage === "minglish") {
-    return "en-IN";
-  }
+  if (preferredLanguage === "hi") return "hi-IN";
+  if (preferredLanguage === "mr") return "mr-IN";
+  if (preferredLanguage === "hinglish") return "en-IN";
+  if (preferredLanguage === "minglish") return "en-IN";
 
   return "en-IN";
 }
 
-function scoreVoice(voice: SpeechSynthesisVoice, targetLang: string): number {
+function scoreVoice(
+  voice: SpeechSynthesisVoice,
+  targetLang: string,
+  preferredLanguage: AppLanguage = "en",
+): number {
   const lowerTarget = targetLang.toLowerCase();
   const baseLang = lowerTarget.split("-")[0] ?? "en";
   const vLang = voice.lang.toLowerCase();
@@ -57,10 +62,18 @@ function scoreVoice(voice: SpeechSynthesisVoice, targetLang: string): number {
     score += 70;
   } else if (baseLang === "mr" && vLang.startsWith("hi")) {
     score += 55;
+  } else if (
+    (preferredLanguage === "hinglish" || preferredLanguage === "minglish") &&
+    (vLang.startsWith("hi") || vLang.startsWith("mr"))
+  ) {
+    // Prefer Indian Hindi/Marathi voice over US/UK English when en-IN is missing
+    score += 50;
   } else if (vLang.startsWith("en-in")) {
     score += 45;
+  } else if (vLang.startsWith("en-gb")) {
+    score += 15;
   } else if (vLang.startsWith("en")) {
-    score += 20;
+    score += 10;
   } else {
     return -1;
   }
@@ -82,6 +95,7 @@ export function pickBestVoice(
   voices: SpeechSynthesisVoice[],
   targetLang: string,
   preferredVoiceURI?: string,
+  preferredLanguage: AppLanguage = "en",
 ): SpeechSynthesisVoice | null {
   if (!voices.length) return null;
 
@@ -94,7 +108,7 @@ export function pickBestVoice(
   let bestScore = -1;
 
   for (const voice of voices) {
-    const s = scoreVoice(voice, targetLang);
+    const s = scoreVoice(voice, targetLang, preferredLanguage);
     if (s > bestScore) {
       bestScore = s;
       best = voice;
@@ -138,7 +152,12 @@ export function speakText(
   utterance.rate = 0.95;
 
   const voices = window.speechSynthesis.getVoices();
-  const voice = pickBestVoice(voices, lang, options.preferredVoiceURI);
+  const voice = pickBestVoice(
+    voices,
+    lang,
+    options.preferredVoiceURI,
+    options.preferredLanguage ?? "en",
+  );
   if (voice) {
     utterance.voice = voice;
     utterance.lang = voice.lang;
