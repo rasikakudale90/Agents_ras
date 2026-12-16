@@ -13,7 +13,7 @@ interface SpeakerButtonProps {
 }
 
 export function SpeakerButton({ text, label = "Read aloud", className }: SpeakerButtonProps) {
-  const { language } = useWorkspace();
+  const { language, preferredVoiceURI } = useWorkspace();
   const [supported, setSupported] = React.useState(false);
   const [speaking, setSpeaking] = React.useState(false);
 
@@ -39,6 +39,7 @@ export function SpeakerButton({ text, label = "Read aloud", className }: Speaker
 
     speakText(text, {
       preferredLanguage: language,
+      preferredVoiceURI: preferredVoiceURI || undefined,
       onStart: () => setSpeaking(true),
       onEnd: () => setSpeaking(false),
     });

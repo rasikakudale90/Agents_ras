@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { detectSpeechLang } from "@/lib/speech";
+import { detectSpeechLang, pickBestVoice } from "@/lib/speech";
 
-describe("Multilingual speech language detection", () => {
+function makeVoice(name: string, lang: string, localService = true): SpeechSynthesisVoice {
+  return {
+    name,
+    lang,
+    voiceURI: `${name}-${lang}`,
+    localService,
+    default: false,
+  } as SpeechSynthesisVoice;
+}
+
+describe("Multilingual speech language detection & voice ranking", () => {
   it("detects Hindi Devanagari", () => {
     expect(detectSpeechLang("मेरे सभी बाकी कार्य दिखाओ", "hi")).toBe("hi-IN");
   });
@@ -15,5 +25,24 @@ describe("Multilingual speech language detection", () => {
     expect(detectSpeechLang("Buy groceries at 8pm", "en")).toBe("en-IN");
     expect(detectSpeechLang("Suresh sir ke sath dinner at 8pm", "hinglish")).toBe("en-IN");
     expect(detectSpeechLang("Majhi sarva pending tasks dakhav", "minglish")).toBe("en-IN");
+  });
+
+  it("prioritizes natural Indian voices over generic desktop voices", () => {
+    const voices = [
+      makeVoice("Microsoft David", "en-US", true),
+      makeVoice("Microsoft Ravi", "en-IN", true),
+      makeVoice("Microsoft Neerja Online (Natural)", "en-IN", false),
+    ];
+    const picked = pickBestVoice(voices, "en-IN");
+    expect(picked?.name).toBe("Microsoft Neerja Online (Natural)");
+  });
+
+  it("respects manually selected preferredVoiceURI", () => {
+    const voices = [
+      makeVoice("Microsoft Neerja Online (Natural)", "en-IN", false),
+      makeVoice("Google हिन्दी", "hi-IN", false),
+    ];
+    const picked = pickBestVoice(voices, "en-IN", "Google हिन्दी-hi-IN");
+    expect(picked?.name).toBe("Google हिन्दी");
   });
 });

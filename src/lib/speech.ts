@@ -3,6 +3,23 @@ import type { AppLanguage } from "./i18n";
 const DEVANAGARI_REGEX = /[\u0900-\u097F]/;
 const MARATHI_MARKERS = /(आहे|नाही|तुमची|माझी|कामे|दाखवा|पूर्ण|जोडा|शोधा|करा)/;
 
+const NATURAL_VOICE_HINTS = [
+  "natural",
+  "online",
+  "google",
+  "neerja",
+  "prabhat",
+  "swara",
+  "madhur",
+  "aarohi",
+  "manohar",
+  "heera",
+  "ravi",
+  "lekha",
+  "rishi",
+  "veena",
+];
+
 export function isSpeechSupported(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -23,31 +40,68 @@ export function detectSpeechLang(text: string, preferredLanguage: AppLanguage = 
     return "en-IN";
   }
 
-  return preferredLanguage === "en" ? "en-IN" : "en-IN";
+  return "en-IN";
+}
+
+function scoreVoice(voice: SpeechSynthesisVoice, targetLang: string): number {
+  const lowerTarget = targetLang.toLowerCase();
+  const baseLang = lowerTarget.split("-")[0] ?? "en";
+  const vLang = voice.lang.toLowerCase();
+  const vName = voice.name.toLowerCase();
+
+  let score = 0;
+
+  if (vLang === lowerTarget) {
+    score += 100;
+  } else if (vLang.startsWith(`${baseLang}-`)) {
+    score += 70;
+  } else if (baseLang === "mr" && vLang.startsWith("hi")) {
+    score += 55;
+  } else if (vLang.startsWith("en-in")) {
+    score += 45;
+  } else if (vLang.startsWith("en")) {
+    score += 20;
+  } else {
+    return -1;
+  }
+
+  for (const hint of NATURAL_VOICE_HINTS) {
+    if (vName.includes(hint)) {
+      score += 18;
+    }
+  }
+
+  if (!voice.localService) {
+    score += 8;
+  }
+
+  return score;
 }
 
 export function pickBestVoice(
   voices: SpeechSynthesisVoice[],
   targetLang: string,
+  preferredVoiceURI?: string,
 ): SpeechSynthesisVoice | null {
   if (!voices.length) return null;
 
-  const lowerTarget = targetLang.toLowerCase();
-  const baseLang = lowerTarget.split("-")[0] ?? "en";
-
-  const exact = voices.find((v) => v.lang.toLowerCase() === lowerTarget);
-  if (exact) return exact;
-
-  const prefixMatch = voices.find((v) => v.lang.toLowerCase().startsWith(`${baseLang}-`));
-  if (prefixMatch) return prefixMatch;
-
-  // Fallback Marathi -> Hindi Devanagari if device has no mr-IN voice
-  if (baseLang === "mr") {
-    const hindiFallback = voices.find((v) => v.lang.toLowerCase().startsWith("hi"));
-    if (hindiFallback) return hindiFallback;
+  if (preferredVoiceURI) {
+    const manual = voices.find((v) => v.voiceURI === preferredVoiceURI);
+    if (manual) return manual;
   }
 
-  return voices.find((v) => v.lang.toLowerCase().startsWith("en")) ?? null;
+  let best: SpeechSynthesisVoice | null = null;
+  let bestScore = -1;
+
+  for (const voice of voices) {
+    const s = scoreVoice(voice, targetLang);
+    if (s > bestScore) {
+      bestScore = s;
+      best = voice;
+    }
+  }
+
+  return best;
 }
 
 let activeStopCallback: (() => void) | null = null;
@@ -67,6 +121,7 @@ export function speakText(
   text: string,
   options: {
     preferredLanguage?: AppLanguage;
+    preferredVoiceURI?: string;
     onStart?: () => void;
     onEnd?: () => void;
   } = {},
@@ -80,12 +135,13 @@ export function speakText(
   const lang = detectSpeechLang(trimmed, options.preferredLanguage ?? "en");
   const utterance = new SpeechSynthesisUtterance(trimmed);
   utterance.lang = lang;
-  utterance.rate = 1;
+  utterance.rate = 0.95;
 
   const voices = window.speechSynthesis.getVoices();
-  const voice = pickBestVoice(voices, lang);
+  const voice = pickBestVoice(voices, lang, options.preferredVoiceURI);
   if (voice) {
     utterance.voice = voice;
+    utterance.lang = voice.lang;
   }
 
   activeStopCallback = options.onEnd ?? null;

@@ -7,6 +7,7 @@ import useSWR from "swr";
 import { CheckSquare, CircleDot, Globe, History, Settings2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LANGUAGE_OPTIONS, type AppLanguage } from "@/lib/i18n";
+import { isSpeechSupported } from "@/lib/speech";
 import { apiFetch } from "@/features/shared/api-client";
 import { Dialog } from "@/components/ui/dialog";
 import { useWorkspace } from "./workspace-context";
@@ -25,12 +26,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setAgentEnabled,
     language,
     setLanguage,
+    preferredVoiceURI,
+    setPreferredVoiceURI,
     t,
     settingsOpen,
     setSettingsOpen,
     setMobileHistoryOpen,
     appTimezone,
   } = useWorkspace();
+
+  const [voices, setVoices] = React.useState<SpeechSynthesisVoice[]>([]);
+
+  React.useEffect(() => {
+    if (!isSpeechSupported()) return;
+    const loadVoices = () => {
+      const all = window.speechSynthesis.getVoices();
+      const relevant = all.filter((v) =>
+        /^(en|hi|mr)/i.test(v.lang),
+      );
+      setVoices(relevant.length > 0 ? relevant : all);
+    };
+    loadVoices();
+    window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener("voiceschanged", loadVoices);
+    };
+  }, []);
 
   const { data: health } = useSWR<HealthResponse>(
     "/api/health",
@@ -279,6 +300,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
               />
             </button>
+          </div>
+
+          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] p-4 text-[13px]">
+            <label
+              htmlFor="speaker-voice-select"
+              className="block text-[13px] font-medium text-[var(--color-ink)]"
+            >
+              Read-Aloud Voice
+            </label>
+            <p className="mt-0.5 text-[12px] text-[var(--color-text-secondary)]">
+              Auto-selects your device&apos;s best Indian / Hindi / Marathi voice.
+            </p>
+            <select
+              id="speaker-voice-select"
+              value={preferredVoiceURI}
+              onChange={(e) => setPreferredVoiceURI(e.target.value)}
+              className="mt-2 h-9 w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-white px-2.5 text-[13px] text-[var(--color-ink)] focus:border-[var(--color-border-focus)] focus:outline-none"
+            >
+              <option value="">Auto (Best Indian voice)</option>
+              {voices.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang})
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] p-4 text-[13px]">
