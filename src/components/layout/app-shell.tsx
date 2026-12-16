@@ -114,19 +114,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main content area */}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {/* Slim top utility bar */}
-        <header className="flex h-[58px] shrink-0 items-center justify-between border-b border-[var(--color-border)] px-4 sm:px-6 surface-glass">
-          <div className="flex items-center gap-3">
+        <header className="flex h-[54px] sm:h-[58px] shrink-0 items-center justify-between gap-2 border-b border-[var(--color-border)] px-3 sm:px-6 surface-glass">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {isAgentRoute ? (
               <button
                 type="button"
                 onClick={() => setMobileHistoryOpen(true)}
                 aria-label="Open conversation history"
-                className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-solid)] text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] lg:hidden cursor-pointer"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface-solid)] text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] lg:hidden cursor-pointer"
               >
                 <History className="h-4 w-4" />
               </button>
             ) : null}
-            <span className="text-[14px] font-medium tracking-[-0.01em] text-[var(--color-ink)]">
+            <span className="truncate text-[14px] font-medium tracking-[-0.01em] text-[var(--color-ink)]">
               {isAgentRoute ? t.topAssistant : t.topTasks}
             </span>
             <span className="hidden sm:inline-block rounded-full border border-[var(--color-border)] bg-[var(--color-surface-solid)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-text-secondary)]">
@@ -134,16 +134,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Multilingual selector (EN / Hindi / Marathi / Hinglish / Minglish) */}
-            <label className="flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-solid)] px-2.5 py-1 text-[12px] text-[var(--color-ink)]">
-              <Globe className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
+            <label className="flex items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-solid)] px-2 py-1 text-[11.5px] sm:text-[12px] text-[var(--color-ink)]">
+              <Globe className="h-3.5 w-3.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
               <span className="sr-only">Language</span>
               <select
                 aria-label="Select language"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as AppLanguage)}
-                className="bg-transparent text-[12px] font-medium text-[var(--color-ink)] focus:outline-none cursor-pointer"
+                className="max-w-[66px] sm:max-w-none bg-transparent text-[11.5px] sm:text-[12px] font-medium text-[var(--color-ink)] focus:outline-none cursor-pointer"
               >
                 {LANGUAGE_OPTIONS.map((opt) => (
                   <option key={opt.code} value={opt.code}>
@@ -154,9 +154,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </label>
 
             {/* Visible AI Agent Mode enable/disable switch */}
-            <div className="flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-solid)] px-2.5 py-1">
-              <span className="text-[12px] font-medium text-[var(--color-ink)]">
-                {t.aiAgentLabel}
+            <div className="flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-solid)] px-2 py-1">
+              <span className="text-[11.5px] sm:text-[12px] font-medium text-[var(--color-ink)]">
+                <span className="sm:hidden">AI</span>
+                <span className="hidden sm:inline">{t.aiAgentLabel}</span>
               </span>
               <button
                 type="button"
@@ -206,12 +207,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Workspace body */}
-        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-[72px] lg:pb-0">{children}</main>
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</main>
 
-        {/* Mobile bottom navigation */}
+        {/* Mobile bottom navigation (flex child so it never overlaps composer or tasks) */}
         <nav
           aria-label="Mobile workspace navigation"
-          className="fixed inset-x-0 bottom-0 z-30 flex h-[64px] items-center justify-around border-t border-[var(--color-border)] px-4 pb-[env(safe-area-inset-bottom)] surface-glass lg:hidden"
+          className="flex h-[58px] shrink-0 items-center justify-around border-t border-[var(--color-border)] px-4 pb-[env(safe-area-inset-bottom)] surface-glass lg:hidden"
         >
           <Link
             href="/"

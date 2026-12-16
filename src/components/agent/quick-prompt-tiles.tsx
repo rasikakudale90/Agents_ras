@@ -69,7 +69,7 @@ export function QuickPromptTiles({
           key={item.id}
           type="button"
           onClick={() => onSelectPrompt(item.prompt, item.autoSend)}
-          className="group flex min-h-[56px] items-center justify-between gap-3 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-solid)]/92 px-3.5 py-2.5 text-left shadow-[var(--shadow-tile)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:bg-white cursor-pointer"
+          className="group flex min-h-[48px] sm:min-h-[56px] items-center justify-between gap-3 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-solid)]/92 px-3.5 py-2 text-left shadow-[var(--shadow-tile)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--color-border-strong)] hover:bg-white cursor-pointer"
         >
           <div className="flex items-center gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-navy)] text-white">

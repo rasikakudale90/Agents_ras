@@ -359,38 +359,40 @@ export function AgentWorkspace() {
         ) : null}
 
         {showWelcome ? (
-          /* Reference-led Welcome Composition — centered, fits viewport without scrollbar */
-          <div className="mx-auto flex min-h-0 w-full max-w-[920px] flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-4 sm:px-8">
-            <AgentOrbScene state={orbState} />
+          /* Reference-led Welcome Composition — safe vertical centering on mobile & desktop */
+          <div className="mx-auto flex min-h-0 w-full max-w-[920px] flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-8">
+            <div className="my-auto flex w-full flex-col items-center">
+              <AgentOrbScene state={orbState} />
 
-            <h1 className="mt-5 text-center text-[clamp(1.65rem,3.4vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--color-ink)]">
-              {t.agentWelcomePrefix}
-              <span className="text-[var(--color-primary)]">{t.agentWelcomeHighlight}</span>
-            </h1>
+              <h1 className="mt-4 sm:mt-5 text-center text-[clamp(1.5rem,3.4vw,2.5rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--color-ink)]">
+                {t.agentWelcomePrefix}
+                <span className="text-[var(--color-primary)]">{t.agentWelcomeHighlight}</span>
+              </h1>
 
-            <p className="mt-2 max-w-[540px] text-center text-[13.5px] leading-[1.45] text-[var(--color-text-secondary)]">
-              {t.agentWelcomeSubtitle}
-            </p>
+              <p className="mt-2 max-w-[540px] text-center text-[13px] sm:text-[13.5px] leading-[1.45] text-[var(--color-text-secondary)]">
+                {t.agentWelcomeSubtitle}
+              </p>
 
-            <div className="mt-5 flex w-full justify-center">
-              <QuickPromptTiles onSelectPrompt={handleQuickPrompt} />
-            </div>
-
-            {chatError ? (
-              <div className="mt-3 w-full max-w-[740px]">
-                <InlineError message={chatError} />
+              <div className="mt-4 sm:mt-5 flex w-full justify-center">
+                <QuickPromptTiles onSelectPrompt={handleQuickPrompt} />
               </div>
-            ) : null}
 
-            <div className="mt-5 flex w-full justify-center">
-              <ChatComposer
-                inputRef={composerRef}
-                value={composerValue}
-                onChange={setComposerValue}
-                onSend={() => void sendMessage()}
-                onStop={() => abortRef.current?.abort()}
-                streaming={streaming}
-              />
+              {chatError ? (
+                <div className="mt-3 w-full max-w-[740px]">
+                  <InlineError message={chatError} />
+                </div>
+              ) : null}
+
+              <div className="mt-4 sm:mt-5 flex w-full justify-center">
+                <ChatComposer
+                  inputRef={composerRef}
+                  value={composerValue}
+                  onChange={setComposerValue}
+                  onSend={() => void sendMessage()}
+                  onStop={() => abortRef.current?.abort()}
+                  streaming={streaming}
+                />
+              </div>
             </div>
           </div>
         ) : (

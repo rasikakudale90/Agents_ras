@@ -54,20 +54,21 @@ export function ChatComposer({
       <textarea
         ref={inputRef}
         id="agent-chat-input"
-        rows={2}
+        rows={1}
         maxLength={2000}
         disabled={disabled}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder ?? t.composerPlaceholder}
-        className="max-h-40 min-h-[52px] w-full resize-none bg-transparent px-1.5 py-1 text-[14.5px] leading-[1.5] text-[var(--color-ink)] placeholder:text-[var(--color-text-muted)] focus:outline-none disabled:opacity-60"
+        className="max-h-36 min-h-[42px] sm:min-h-[52px] w-full resize-none bg-transparent px-1.5 py-1 text-[14.5px] leading-[1.5] text-[var(--color-ink)] placeholder:text-[var(--color-text-muted)] focus:outline-none disabled:opacity-60"
       />
 
-      <div className="mt-2 flex items-center justify-between gap-3 px-1">
-        <span className="text-[11.5px] text-[var(--color-text-muted)]">
+      <div className="mt-1.5 sm:mt-2 flex items-center justify-between gap-3 px-1">
+        <span className="hidden sm:inline text-[11.5px] text-[var(--color-text-muted)]">
           {t.composerHint}
         </span>
+        <span className="sm:hidden" />
 
         {streaming ? (
           <button
