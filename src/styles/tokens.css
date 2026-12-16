@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light;
+
+  /* Canvas and surfaces */
+  --color-canvas: #F7F9FC;
+  --color-canvas-mist: #EDEFF6;
+  --color-surface: rgba(255, 255, 255, 0.82);
+  --color-surface-solid: #FFFFFF;
+  --color-surface-soft: #F4F6FA;
+  --color-surface-hover: #EEF3F8;
+
+  /* Text */
+  --color-ink: #050B18;
+  --color-text: #111827;
+  --color-text-secondary: #536176;
+  --color-text-muted: #778397;
+  --color-text-on-dark: #FFFFFF;
+
+  /* Brand / actions */
+  --color-primary: #3A648C;
+  --color-primary-hover: #2F587F;
+  --color-primary-pressed: #2B3759;
+  --color-primary-foreground: #FFFFFF;
+  --color-navy: #2B3759;
+  --color-sky: #A8D1E5;
+  --color-sage: #8CAFB3;
+
+  /* Borders */
+  --color-border: rgba(43, 55, 89, 0.12);
+  --color-border-strong: rgba(43, 55, 89, 0.20);
+  --color-border-focus: #3A648C;
+
+  /* Functional status */
+  --color-success: #287A59;
+  --color-warning: #A96B21;
+  --color-danger: #B54747;
+  --color-info: #3A648C;
+
+  /* Ambient gradients */
+  --gradient-workspace:
+    radial-gradient(ellipse 48% 62% at 8% 44%, rgba(168, 209, 229, 0.28), transparent 72%),
+    radial-gradient(ellipse 42% 58% at 94% 45%, rgba(242, 205, 211, 0.24), transparent 74%),
+    linear-gradient(118deg, #F5FAFD 0%, #F7F9FC 52%, #FCF7F8 100%);
+
+  --gradient-orb-fallback:
+    radial-gradient(circle at 31% 24%, #D6F3FF 0%, #79C5ED 13%, #287BB8 31%, #104878 56%, #061B3A 79%, #020916 100%);
+
+  --gradient-glass:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.66));
+
+  --gradient-primary:
+    linear-gradient(135deg, #3A648C 0%, #2B3759 100%);
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-tile: 0 3px 12px rgba(30, 54, 82, 0.055), 0 1px 2px rgba(30, 54, 82, 0.035);
+  --shadow-panel: 0 8px 28px rgba(28, 48, 74, 0.075);
+  --shadow-floating: 0 18px 48px rgba(28, 48, 74, 0.12);
+  --shadow-orb: 0 22px 38px rgba(23, 67, 108, 0.20), 0 5px 14px rgba(23, 67, 108, 0.14);
+  --focus-ring: 0 0 0 3px rgba(168, 209, 229, 0.55);
+
+  /* Motion */
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-slow: 360ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+}

@@ -1,0 +1,200 @@
+{
+  "info": {
+    "name": "Agentic To-Do V1 Backend",
+    "_postman_id": "70a5c5b4-1be8-4216-a35f-85ae580f3c79",
+    "description": "Complete V1 backend API collection for Agentic To-Do (Health, Tasks, Chat, Conversations, Traces, Confirmations).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "taskId", "value": "" },
+    { "key": "conversationId", "value": "" },
+    { "key": "confirmationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks (Classic Mode)",
+      "item": [
+        {
+          "name": "POST /api/tasks (Create)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('taskId', data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Submit assignment\",\n  \"description\": \"Complete backend verification\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2026-12-20T17:30:00.000Z\"\n}"
+            },
+            "url": "{{baseUrl}}/api/tasks"
+          }
+        },
+        {
+          "name": "GET /api/tasks (List & Filter)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tasks?status=all&sortBy=createdAt&sortOrder=desc&limit=20&offset=0"
+          }
+        },
+        {
+          "name": "GET /api/tasks/:taskId",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+          }
+        },
+        {
+          "name": "PATCH /api/tasks/:taskId (Update)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Submit assignment (updated)\",\n  \"priority\": \"MEDIUM\"\n}"
+            },
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+          }
+        },
+        {
+          "name": "POST /api/tasks/:taskId/complete (Idempotent)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}/complete"
+          }
+        },
+        {
+          "name": "DELETE /api/tasks/:taskId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conversations & Traces",
+      "item": [
+        {
+          "name": "POST /api/conversations (Create)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('conversationId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"My V1 test chat\"\n}"
+            },
+            "url": "{{baseUrl}}/api/conversations"
+          }
+        },
+        {
+          "name": "GET /api/conversations (List)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/conversations"
+          }
+        },
+        {
+          "name": "GET /api/conversations/:conversationId",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/conversations/{{conversationId}}"
+          }
+        },
+        {
+          "name": "PATCH /api/conversations/:conversationId (Rename)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Renamed chat\"\n}"
+            },
+            "url": "{{baseUrl}}/api/conversations/{{conversationId}}"
+          }
+        },
+        {
+          "name": "GET /api/conversations/:conversationId/traces",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/conversations/{{conversationId}}/traces"
+          }
+        },
+        {
+          "name": "DELETE /api/conversations/:conversationId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/conversations/{{conversationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agent Chat & Confirmations",
+      "item": [
+        {
+          "name": "POST /api/chat (Stream)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": null,\n  \"message\": \"Add a high priority task to review SRS tomorrow\"\n}"
+            },
+            "url": "{{baseUrl}}/api/chat"
+          }
+        },
+        {
+          "name": "POST /api/confirmations/:confirmationId/confirm",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/confirmations/{{confirmationId}}/confirm"
+          }
+        },
+        {
+          "name": "POST /api/confirmations/:confirmationId/cancel",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/confirmations/{{confirmationId}}/cancel"
+          }
+        }
+      ]
+    }
+  ]
+}
