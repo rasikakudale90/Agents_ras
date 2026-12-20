@@ -1,7 +1,7 @@
 # Project Progress — Agentic To-Do (V1)
 
-**Last updated:** 2026-12-16  
-**Current status:** **V1 Deployed & Live on Vercel + Neon Postgres** (`https://agents-ras.vercel.app`, `main` @ `096e1d5`).
+**Last updated:** 2026-12-20  
+**Current status:** **V1 Deployed & Live on Vercel + Neon Postgres** (`https://agents-ras.vercel.app`).
 
 ---
 
@@ -38,6 +38,7 @@
   - Deterministic evaluation runner (`tests/evaluations/runner/eval-runner.ts` + `v1-eval.test.ts`).
   - `onAbort` interrupted-stream test (`tests/agent/safety/safety-and-persistence.test.ts`).
   - PostgreSQL integration suite (`tests/integration/repositories/conversation-and-confirmation.test.ts` + `scripts/run-db-tests.mjs`).
+  - Phase 6/7 verification & release docs (`docs/testing/V1_VERIFICATION_AND_TRACEABILITY.md`, `docs/operations/SECURITY_AND_RELEASE_READINESS.md`).
 - **Deployment:**
   - Neon Postgres migrated (`0000` + `0001`).
   - Pushed to `https://github.com/rasikakudale90/Agents_ras.git` (`main` @ `096e1d5`).
@@ -46,10 +47,12 @@
 ---
 
 ## 3. Verification Status
-- `npm run typecheck`, `npm run lint`, and `npm run build`: **Passed** (latest @ `096e1d5`).
-- `npm test` (`vitest run`): **62 passed, 3 skipped** (`18` files passed; `3` repository DB tests skipped when `TEST_DATABASE_URL` is unset).
+- `npm run typecheck`, `npm run lint`: **Passed** (verified 2026-12-20).
+- `npm run build`: **Passed** (`096e1d5`).
+- `npm test` (`vitest run`): **62 passed, 3 skipped** (`18` files passed, `2` skipped; verified 2026-12-20).
 - `node scripts/run-db-tests.mjs` (live `agentic_todo_test` PostgreSQL): **3 passed, 0 skipped**.
-- `npx playwright test --project=chromium` (`tests/e2e/workspace.spec.ts`): **2 passed** (`360×800` Classic CRUD + `1440×900` Agentic welcome, mocked stream, and `DeleteConfirmationCard`).
+- `npx playwright test --project=chromium`: **2 passed** (`360×800` Classic CRUD + `1440×900` Agentic welcome, mocked stream, and `DeleteConfirmationCard`).
+- `npx playwright test --project=mobile-chrome`: **2 passed** (verified 2026-12-20 against local `next start`).
 - `src/server/services/**` line coverage (`vitest run --coverage`): **93.67%** (exceeds `80%` target).
 
 ---

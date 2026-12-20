@@ -1,6 +1,6 @@
 # Technical Debt & Pending Tasks — Agentic To-Do (V1)
 
-**Last updated:** 2026-12-16 (`main` @ `096e1d5`)
+**Last updated:** 2026-12-20
 
 ---
 
@@ -11,6 +11,7 @@
 4. **Multilingual & Free-Tier Speaker:** Closed — added English, Hindi, Marathi, Hinglish, and Minglish support + Web Speech API `SpeakerButton` with Indian voice ranking and Settings voice selector + Test button.
 5. **Phase 7 Evaluation Runner (`OQ-008`), `onAbort` Test (`OQ-005`), DB Integration Tests, and `>= 80%` Service Coverage (`93.67%`):** Closed.
 6. **GitHub & Vercel + Neon Deployment:** Closed — pushed to `rasikakudale90/Agents_ras` (`main`) and deployed to `https://agents-ras.vercel.app`.
+7. **Playwright `mobile-chrome` Run & Phase 6/7 SRS Reports:** Closed — `npx playwright test --project=mobile-chrome` passed (`2/2`), and `docs/testing/V1_VERIFICATION_AND_TRACEABILITY.md` + `docs/operations/SECURITY_AND_RELEASE_READINESS.md` were added.
 
 ---
 
@@ -20,6 +21,4 @@
 2. **Natural Hinglish/Minglish Neural TTS (If Moving Beyond Free Tier):**
    - Browser `speechSynthesis` reads Romanized Hinglish/Minglish using `en-IN` / `hi-IN` device voices. If studio-quality Hinglish/Minglish voice is desired later, add a `/api/tts` route backed by a neural TTS provider (e.g. Sarvam AI, Google Cloud TTS, or ElevenLabs).
 3. **Live Vercel E2E Smoke Test (Post-`096e1d5`):**
-   - Test `https://agents-ras.vercel.app` on mobile & desktop for task CRUD, Agent tool calling, delete confirmation, and Read-Aloud voice selection.
-4. **Optional `mobile-chrome` Playwright Project Run:**
-   - Currently `npx playwright test --project=chromium` is verified (`2/2`); run `--project=mobile-chrome` if full device-emulation CI coverage is desired.
+   - Test `https://agents-ras.vercel.app` manually on mobile & desktop for task CRUD, Agent tool calling, delete confirmation, and Read-Aloud voice selection (automated `chrome_devtools` timed out awaiting remote debugging approval).
