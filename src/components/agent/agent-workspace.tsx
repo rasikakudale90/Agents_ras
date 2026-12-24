@@ -37,7 +37,9 @@ import { TraceInspectorSheet } from "./trace-inspector-sheet";
 
 const AgentOrbScene = dynamic(() => import("./agent-orb-scene"), {
   ssr: false,
-  loading: () => <AgentOrbFallback size="lg" />,
+  loading: () => (
+    <div aria-hidden="true" className="h-[104px] w-[104px] sm:h-[128px] sm:w-[128px]" />
+  ),
 });
 
 interface LocalMessage {
