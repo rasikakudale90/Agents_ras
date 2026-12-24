@@ -11,11 +11,16 @@ import { validateTaskForm } from "@/features/tasks/validation";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { InlineError } from "@/components/ui/inline-error";
+import { MicButton } from "@/components/ui/mic-button";
 
 interface TaskFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editingTask: TaskDTO | null;
+  initialDraft?: {
+    title?: string;
+    priority?: TaskPriority;
+  } | null;
   timeZone: string;
   onSubmitTask: (payload: {
     title: string;
@@ -29,6 +34,7 @@ export function TaskFormDialog({
   open,
   onOpenChange,
   editingTask,
+  initialDraft,
   timeZone,
   onSubmitTask,
 }: TaskFormDialogProps) {
@@ -55,12 +61,12 @@ export function TaskFormDialog({
       setDueDateInput(isoToLocalDateTimeInput(editingTask.dueDate, timeZone));
       setPriority(editingTask.priority);
     } else {
-      setTitle("");
+      setTitle(initialDraft?.title ?? "");
       setDescription("");
       setDueDateInput("");
-      setPriority("MEDIUM");
+      setPriority(initialDraft?.priority ?? "MEDIUM");
     }
-  }, [open, editingTask, timeZone]);
+  }, [open, editingTask, initialDraft, timeZone]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,17 +135,25 @@ export function TaskFormDialog({
           >
             Title <span className="text-[var(--color-danger)]">*</span>
           </label>
-          <input
-            id={titleId}
-            name="title"
-            type="text"
-            required
-            maxLength={200}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g., Review weekly project notes"
-            className="mt-1.5 h-10 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white px-3 text-[14px] text-[var(--color-ink)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-border-focus)] focus:outline-none"
-          />
+          <div className="mt-1.5 flex items-center gap-2">
+            <input
+              id={titleId}
+              name="title"
+              type="text"
+              required
+              maxLength={200}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g., Review weekly project notes"
+              className="h-10 min-w-0 flex-1 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white px-3 text-[14px] text-[var(--color-ink)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-border-focus)] focus:outline-none"
+            />
+            <MicButton
+              label="Dictate task title"
+              className="h-10 w-10 shrink-0"
+              onTranscript={(text) => setTitle(text.slice(0, 200))}
+              onError={setSubmitError}
+            />
+          </div>
           {fieldErrors.title ? (
             <p className="mt-1 text-[12px] text-[var(--color-danger)]">{fieldErrors.title}</p>
           ) : null}

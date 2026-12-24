@@ -183,3 +183,234 @@ export function speakText(
   window.speechSynthesis.speak(utterance);
   return true;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Multilingual Voice Input (Web Speech API SpeechRecognition)                */
+/* -------------------------------------------------------------------------- */
+
+interface BrowserSpeechRecognitionAlternative {
+  readonly transcript: string;
+}
+
+interface BrowserSpeechRecognitionResult {
+  readonly isFinal: boolean;
+  readonly length: number;
+  [index: number]: BrowserSpeechRecognitionAlternative;
+}
+
+interface BrowserSpeechRecognitionResultList {
+  readonly length: number;
+  [index: number]: BrowserSpeechRecognitionResult;
+}
+
+interface BrowserSpeechRecognitionEvent {
+  readonly resultIndex: number;
+  readonly results: BrowserSpeechRecognitionResultList;
+}
+
+interface BrowserSpeechRecognitionErrorEvent {
+  readonly error: string;
+}
+
+interface BrowserSpeechRecognition {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  maxAlternatives: number;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  onerror: ((event: BrowserSpeechRecognitionErrorEvent) => void) | null;
+  onresult: ((event: BrowserSpeechRecognitionEvent) => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+
+type SpeechRecognitionConstructor = new () => BrowserSpeechRecognition;
+
+function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null {
+  if (typeof window === "undefined") return null;
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  };
+  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
+}
+
+export function isVoiceInputSupported(): boolean {
+  return getSpeechRecognitionConstructor() !== null;
+}
+
+export function getRecognitionLang(preferredLanguage: AppLanguage = "en"): string {
+  switch (preferredLanguage) {
+    case "hi":
+      return "hi-IN";
+    case "mr":
+      return "mr-IN";
+    case "hinglish":
+    case "minglish":
+    case "en":
+    default:
+      return "en-IN";
+  }
+}
+
+export type ClassicVoiceCommand =
+  | { type: "filter"; status: "all" | "pending" | "completed" }
+  | { type: "search"; query: string }
+  | { type: "create"; title: string; priority?: "LOW" | "MEDIUM" | "HIGH" };
+
+export function parseClassicVoiceCommand(transcript: string): ClassicVoiceCommand {
+  const cleaned = transcript.trim();
+  const lower = cleaned.toLowerCase();
+
+  if (
+    /^(show\s+)?(all\s+tasks|all)$/.test(lower) ||
+    /^(सभी\s+कार्य|सर्व\s+कामे)\s*(दिखाओ|दाखवा)?$/.test(cleaned)
+  ) {
+    return { type: "filter", status: "all" };
+  }
+
+  if (
+    /^(show\s+)?(pending\s+tasks|pending|incomplete\s+tasks)$/.test(lower) ||
+    /^(बाकी|प्रलंबित)\s*(कार्य|कामे)?\s*(दिखाओ|दाखवा)?$/.test(cleaned)
+  ) {
+    return { type: "filter", status: "pending" };
+  }
+
+  if (
+    /^(show\s+)?(completed\s+tasks|completed|done\s+tasks)$/.test(lower) ||
+    /^(पूर्ण)\s*(कार्य|कामे)?\s*(दिखाओ|दाखवा)?$/.test(cleaned)
+  ) {
+    return { type: "filter", status: "completed" };
+  }
+
+  const searchMatch = cleaned.match(/^(?:search|find)\s+(?:for\s+)?(.+)$/i);
+  if (searchMatch && searchMatch[1]?.trim()) {
+    return { type: "search", query: searchMatch[1].trim() };
+  }
+
+  let priority: "LOW" | "MEDIUM" | "HIGH" | undefined;
+  let title = cleaned;
+
+  if (/\bhigh\s+priority\b/i.test(title)) {
+    priority = "HIGH";
+    title = title.replace(/\b(?:with\s+)?high\s+priority\b/gi, "").trim();
+  } else if (/\blow\s+priority\b/i.test(title)) {
+    priority = "LOW";
+    title = title.replace(/\b(?:with\s+)?low\s+priority\b/gi, "").trim();
+  }
+
+  title = title.replace(/^(?:add\s+(?:a\s+)?task(?:\s+to)?|create\s+(?:a\s+)?task(?:\s+to)?)\s+/i, "").trim();
+  if (!title) title = cleaned;
+
+  return { type: "create", title, priority };
+}
+
+function mapRecognitionError(code: string): string {
+  switch (code) {
+    case "not-allowed":
+    case "service-not-allowed":
+      return "Microphone permission was denied. Please allow mic access in your browser.";
+    case "no-speech":
+      return "No speech detected. Please try speaking again.";
+    case "audio-capture":
+      return "No microphone was found on this device.";
+    case "network":
+      return "Voice recognition needs an active internet connection in this browser.";
+    default:
+      return "Voice input could not be completed. Please try again.";
+  }
+}
+
+export interface VoiceInputSession {
+  stop: () => void;
+  abort: () => void;
+}
+
+export function startVoiceInput(options: {
+  preferredLanguage?: AppLanguage;
+  onStart?: () => void;
+  onTranscript: (transcript: string, isFinal: boolean) => void;
+  onError?: (message: string) => void;
+  onEnd?: () => void;
+}): VoiceInputSession | null {
+  const Recognition = getSpeechRecognitionConstructor();
+  if (!Recognition) {
+    options.onError?.("Voice input is not supported in this browser.");
+    return null;
+  }
+
+  stopSpeaking();
+
+  const recognition = new Recognition();
+  recognition.lang = getRecognitionLang(options.preferredLanguage ?? "en");
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
+
+  let ended = false;
+  const finish = () => {
+    if (ended) return;
+    ended = true;
+    options.onEnd?.();
+  };
+
+  recognition.onstart = () => {
+    options.onStart?.();
+  };
+
+  recognition.onresult = (event) => {
+    let combined = "";
+    let hasFinal = false;
+    for (let i = 0; i < event.results.length; i++) {
+      const result = event.results[i];
+      if (!result) continue;
+      if (result.isFinal) hasFinal = true;
+      const alt = result[0];
+      if (alt?.transcript) {
+        combined += alt.transcript;
+      }
+    }
+    const text = combined.trim();
+    if (text) {
+      options.onTranscript(text, hasFinal);
+    }
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error !== "aborted") {
+      options.onError?.(mapRecognitionError(event.error));
+    }
+    finish();
+  };
+
+  recognition.onend = () => {
+    finish();
+  };
+
+  try {
+    recognition.start();
+  } catch {
+    options.onError?.("Could not start microphone listening.");
+    finish();
+    return null;
+  }
+
+  return {
+    stop: () => {
+      try {
+        recognition.stop();
+      } catch {
+        finish();
+      }
+    },
+    abort: () => {
+      try {
+        recognition.abort();
+      } catch {
+        finish();
+      }
+    },
+  };
+}

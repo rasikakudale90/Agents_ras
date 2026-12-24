@@ -12,9 +12,11 @@ import {
   updateTaskRequest,
   useTasks,
 } from "@/features/tasks/use-tasks";
+import { parseClassicVoiceCommand } from "@/lib/speech";
 import { useWorkspace } from "@/components/layout/workspace-context";
 import { Button } from "@/components/ui/button";
 import { InlineError } from "@/components/ui/inline-error";
+import { MicButton } from "@/components/ui/mic-button";
 import { DeleteTaskDialog } from "./delete-task-dialog";
 import { TaskFormDialog } from "./task-form-dialog";
 import { TaskRow } from "./task-row";
@@ -34,6 +36,11 @@ export function TaskWorkspace() {
   const [searchInput, setSearchInput] = React.useState("");
   const [formOpen, setFormOpen] = React.useState(false);
   const [editingTask, setEditingTask] = React.useState<TaskDTO | null>(null);
+  const [voiceDraft, setVoiceDraft] = React.useState<{
+    title?: string;
+    priority?: TaskPriority;
+  } | null>(null);
+  const [voiceNotice, setVoiceNotice] = React.useState<string | null>(null);
   const [deletingTask, setDeletingTask] = React.useState<TaskDTO | null>(null);
   const [busyTaskId, setBusyTaskId] = React.useState<string | null>(null);
   const [actionError, setActionError] = React.useState<string | null>(null);
@@ -60,6 +67,32 @@ export function TaskWorkspace() {
   const handleResetFilters = () => {
     setSearchInput("");
     setFilters(DEFAULT_FILTERS);
+    setVoiceNotice(null);
+  };
+
+  const handleClassicVoiceTranscript = (transcript: string, isFinal: boolean) => {
+    setActionError(null);
+    if (!isFinal) {
+      setVoiceNotice(`Listening: "${transcript}"`);
+      return;
+    }
+
+    const command = parseClassicVoiceCommand(transcript);
+    if (command.type === "filter") {
+      setFilters((prev) => ({ ...prev, status: command.status, offset: 0 }));
+      setVoiceNotice(`Voice command: showing ${command.status} tasks`);
+      return;
+    }
+    if (command.type === "search") {
+      setSearchInput(command.query);
+      setVoiceNotice(`Voice search: "${command.query}"`);
+      return;
+    }
+
+    setEditingTask(null);
+    setVoiceDraft({ title: command.title, priority: command.priority });
+    setVoiceNotice(`Voice draft: "${command.title}"`);
+    setFormOpen(true);
   };
 
   const handleToggleComplete = async (task: TaskDTO) => {
@@ -118,18 +151,33 @@ export function TaskWorkspace() {
           </p>
         </div>
 
-        <Button
-          variant="navy"
-          size="md"
-          onClick={() => {
-            setEditingTask(null);
-            setFormOpen(true);
-          }}
-        >
-          <Plus className="h-4 w-4" />
-          <span>{t.addTask}</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <MicButton
+            label="Voice"
+            showLabel
+            onTranscript={handleClassicVoiceTranscript}
+            onError={setActionError}
+          />
+          <Button
+            variant="navy"
+            size="md"
+            onClick={() => {
+              setEditingTask(null);
+              setVoiceDraft(null);
+              setFormOpen(true);
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            <span>{t.addTask}</span>
+          </Button>
+        </div>
       </div>
+
+      {voiceNotice ? (
+        <p className="mt-3 text-[12.5px] text-[var(--color-text-secondary)]" role="status">
+          {voiceNotice}
+        </p>
+      ) : null}
 
       {/* Search & Filters */}
       <div className="mt-6">
@@ -222,8 +270,12 @@ export function TaskWorkspace() {
       {/* Create / Edit Dialog */}
       <TaskFormDialog
         open={formOpen}
-        onOpenChange={setFormOpen}
+        onOpenChange={(nextOpen) => {
+          setFormOpen(nextOpen);
+          if (!nextOpen) setVoiceDraft(null);
+        }}
         editingTask={editingTask}
+        initialDraft={voiceDraft}
         timeZone={appTimezone}
         onSubmitTask={handleSubmitForm}
       />

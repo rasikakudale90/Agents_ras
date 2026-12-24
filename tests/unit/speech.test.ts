@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { detectSpeechLang, pickBestVoice } from "@/lib/speech";
+import {
+  detectSpeechLang,
+  getRecognitionLang,
+  parseClassicVoiceCommand,
+  pickBestVoice,
+} from "@/lib/speech";
 
 function makeVoice(name: string, lang: string, localService = true): SpeechSynthesisVoice {
   return {
@@ -44,5 +49,33 @@ describe("Multilingual speech language detection & voice ranking", () => {
     ];
     const picked = pickBestVoice(voices, "en-IN", "Google हिन्दी-hi-IN");
     expect(picked?.name).toBe("Google हिन्दी");
+  });
+
+  it("maps workspace languages to SpeechRecognition locales", () => {
+    expect(getRecognitionLang("en")).toBe("en-IN");
+    expect(getRecognitionLang("hi")).toBe("hi-IN");
+    expect(getRecognitionLang("mr")).toBe("mr-IN");
+    expect(getRecognitionLang("hinglish")).toBe("en-IN");
+    expect(getRecognitionLang("minglish")).toBe("en-IN");
+  });
+
+  it("parses Classic mode voice commands deterministically", () => {
+    expect(parseClassicVoiceCommand("show pending tasks")).toEqual({
+      type: "filter",
+      status: "pending",
+    });
+    expect(parseClassicVoiceCommand("बाकी कामे दाखवा")).toEqual({
+      type: "filter",
+      status: "pending",
+    });
+    expect(parseClassicVoiceCommand("search release notes")).toEqual({
+      type: "search",
+      query: "release notes",
+    });
+    expect(parseClassicVoiceCommand("Add a task to buy milk with high priority")).toEqual({
+      type: "create",
+      title: "buy milk",
+      priority: "HIGH",
+    });
   });
 });
