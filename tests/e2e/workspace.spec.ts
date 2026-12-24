@@ -1,4 +1,53 @@
-import { expect, test } from "@playwright/test";
+import { createHmac } from "node:crypto";
+import { expect, test, type BrowserContext } from "@playwright/test";
+
+if (typeof process.loadEnvFile === "function") {
+  try {
+    process.loadEnvFile(".env");
+  } catch {
+    // Use existing process environment variables
+  }
+}
+
+function buildTestSessionCookie(): string {
+  const secret = process.env.AUTH_SECRET;
+  const key = secret
+    ? Buffer.from(secret, "utf8")
+    : createHmac("sha256", "niyojan-v1-session-fallback")
+        .update(process.env.DATABASE_URL ?? "")
+        .digest();
+
+  const payload = {
+    userId: "00000000-0000-4000-8000-000000000001",
+    email: "e2e@niyojan.local",
+    name: "Rasika",
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  };
+  const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const sig = createHmac("sha256", key).update(encoded).digest("base64url");
+  return `${encoded}.${sig}`;
+}
+
+async function authenticateContext(context: BrowserContext): Promise<void> {
+  await context.addCookies([
+    {
+      name: "niyojan_session",
+      value: buildTestSessionCookie(),
+      domain: "127.0.0.1",
+      path: "/",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+    {
+      name: "niyojan_session",
+      value: buildTestSessionCookie(),
+      domain: "localhost",
+      path: "/",
+      httpOnly: true,
+      sameSite: "Lax",
+    },
+  ]);
+}
 
 const SAMPLE_TASK = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -14,7 +63,19 @@ const SAMPLE_TASK = {
 };
 
 test.describe("Classic & Agentic Workspaces", () => {
-  test("Classic Tasks CRUD, search/filter, and 360px layout", async ({ page }) => {
+  test("Unauthenticated / redirects to themed /login page", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("heading", { name: "Sign in to Niyojan" })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+  });
+
+  test("Classic Tasks CRUD, search/filter, and 360px layout", async ({ page, context }) => {
+    await authenticateContext(context);
     let tasks = [SAMPLE_TASK];
 
     await page.route("**/api/health", (route) =>
@@ -97,7 +158,7 @@ test.describe("Classic & Agentic Workspaces", () => {
     // Create a new task
     await page.getByRole("button", { name: /Add Task/i }).click();
     const createDialog = page.getByRole("dialog", { name: /Add task/i });
-    await createDialog.getByLabel(/Title/i).fill("Ship UI polish");
+    await createDialog.getByRole("textbox", { name: /Title/i }).fill("Ship UI polish");
     await createDialog.getByRole("button", { name: /^Add task$/i }).click();
     await expect(page.getByText("Ship UI polish")).toBeVisible();
 
@@ -112,7 +173,8 @@ test.describe("Classic & Agentic Workspaces", () => {
     await expect(page.getByText("Prepare release notes")).toHaveCount(0);
   });
 
-  test("Agentic welcome, mocked stream, and delete confirmation card", async ({ page }) => {
+  test("Agentic welcome, mocked stream, and delete confirmation card", async ({ page, context }) => {
+    await authenticateContext(context);
     await page.route("**/api/health", (route) =>
       route.fulfill({
         status: 200,

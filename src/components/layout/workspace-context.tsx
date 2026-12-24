@@ -3,9 +3,16 @@
 import * as React from "react";
 import { UI_STRINGS, type AppLanguage, type UiStrings } from "@/lib/i18n";
 
+export interface WorkspaceUser {
+  id: string;
+  name: string;
+  email: string;
+}
+
 interface WorkspaceContextValue {
   appTimezone: string;
   agentAvailable: boolean;
+  currentUser: WorkspaceUser | null;
   agentEnabled: boolean;
   setAgentEnabled: (enabled: boolean) => void;
   language: AppLanguage;
@@ -29,10 +36,12 @@ const VALID_LANGUAGES: ReadonlySet<string> = new Set(["en", "hi", "mr", "hinglis
 export function WorkspaceProvider({
   appTimezone,
   agentAvailable,
+  currentUser = null,
   children,
 }: {
   appTimezone: string;
   agentAvailable: boolean;
+  currentUser?: WorkspaceUser | null;
   children: React.ReactNode;
 }) {
   const [agentEnabled, setAgentEnabledState] = React.useState<boolean>(true);
@@ -94,6 +103,7 @@ export function WorkspaceProvider({
       value={{
         appTimezone,
         agentAvailable,
+        currentUser,
         agentEnabled,
         setAgentEnabled,
         language,

@@ -13,6 +13,14 @@ import type {
 import { conversationRepository } from "@/server/repositories/conversation.repository";
 import { toolCallLogRepository } from "@/server/repositories/tool-call-log.repository";
 
+vi.mock("@/server/identity/current-user", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/server/identity/current-user")>();
+  return {
+    ...actual,
+    getCurrentUser: vi.fn(async () => ({ userId: actual.LOCAL_DEFAULT_USER_ID })),
+  };
+});
+
 const CONV_ID = "22222222-2222-4000-8000-222222222222";
 
 function makeConversation(overrides: Partial<ConversationDTO> = {}): ConversationDTO {

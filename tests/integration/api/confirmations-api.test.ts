@@ -4,6 +4,14 @@ import { POST as cancelAction } from "@/app/api/confirmations/[confirmationId]/c
 import type { PendingActionDTO } from "@/server/domain/confirmations/confirmation";
 import { pendingActionRepository } from "@/server/repositories/pending-action.repository";
 
+vi.mock("@/server/identity/current-user", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/server/identity/current-user")>();
+  return {
+    ...actual,
+    getCurrentUser: vi.fn(async () => ({ userId: actual.LOCAL_DEFAULT_USER_ID })),
+  };
+});
+
 const CONF_ID = "44444444-4444-4000-8000-444444444444";
 const TASK_ID = "11111111-1111-4000-8000-111111111111";
 

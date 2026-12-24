@@ -15,6 +15,13 @@
       "when": 1797348910155,
       "tag": "0001_normal_peter_quill",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798123797011,
+      "tag": "0002_safe_hawkeye",
+      "breakpoints": true
     }
   ]
 }

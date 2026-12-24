@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import useSWR from "swr";
-import { CheckSquare, CircleDot, Globe, History, Settings2 } from "lucide-react";
+import { CheckSquare, CircleDot, Globe, History, LogOut, Settings2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LANGUAGE_OPTIONS, type AppLanguage } from "@/lib/i18n";
 import { isSpeechSupported, speakText } from "@/lib/speech";
@@ -22,6 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const {
     agentAvailable,
+    currentUser,
     agentEnabled,
     setAgentEnabled,
     language,
@@ -36,6 +37,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   } = useWorkspace();
 
   const [voices, setVoices] = React.useState<SpeechSynthesisVoice[]>([]);
+  const [signingOut, setSigningOut] = React.useState(false);
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      setSettingsOpen(false);
+      router.push("/login");
+      router.refresh();
+    }
+  };
 
   React.useEffect(() => {
     if (!isSpeechSupported()) return;
@@ -122,15 +136,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setSettingsOpen(true)}
-          aria-label="Workspace settings"
-          title="Settings"
-          className="flex h-11 w-11 items-center justify-center rounded-[12px] text-[var(--color-text-secondary)] transition-colors duration-150 hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] cursor-pointer"
-        >
-          <Settings2 className="h-[18px] w-[18px]" strokeWidth={1.8} />
-        </button>
+        <div className="flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            aria-label="Workspace settings"
+            title="Settings"
+            className="flex h-11 w-11 items-center justify-center rounded-[12px] text-[var(--color-text-secondary)] transition-colors duration-150 hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] cursor-pointer"
+          >
+            <Settings2 className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleSignOut()}
+            disabled={signingOut}
+            aria-label="Sign out"
+            title="Sign out"
+            className="flex h-11 w-11 items-center justify-center rounded-[12px] text-[var(--color-text-secondary)] transition-colors duration-150 hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-danger)] disabled:opacity-50 cursor-pointer"
+          >
+            <LogOut className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </button>
+        </div>
       </aside>
 
       {/* Main content area */}
@@ -359,6 +385,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="font-mono text-[12px] text-[var(--color-ink)]">{appTimezone}</span>
             </div>
           </div>
+
+          {currentUser ? (
+            <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-4">
+              <div className="min-w-0">
+                <p className="truncate text-[13.5px] font-medium text-[var(--color-ink)]">
+                  {currentUser.name}
+                </p>
+                <p className="truncate text-[12px] text-[var(--color-text-secondary)]">
+                  {currentUser.email}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                disabled={signingOut}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-solid)] px-3 text-[12.5px] font-medium text-[var(--color-danger)] hover:bg-[var(--color-surface-hover)] disabled:opacity-50 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>{signingOut ? "Signing out..." : "Sign out"}</span>
+              </button>
+            </div>
+          ) : null}
         </div>
       </Dialog>
     </div>

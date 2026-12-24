@@ -10,6 +10,14 @@ import type { TaskDTO, TaskPage } from "@/server/domain/tasks/task";
 import { LOCAL_DEFAULT_USER_ID } from "@/server/identity/current-user";
 import { taskRepository } from "@/server/repositories/task.repository";
 
+vi.mock("@/server/identity/current-user", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/server/identity/current-user")>();
+  return {
+    ...actual,
+    getCurrentUser: vi.fn(async () => ({ userId: actual.LOCAL_DEFAULT_USER_ID })),
+  };
+});
+
 const TASK_ID = "11111111-1111-4000-8000-111111111111";
 
 function makeTask(overrides: Partial<TaskDTO> = {}): TaskDTO {

@@ -34,6 +34,7 @@ export const envSchema = z.object({
   AI_PROVIDER: z.enum(["google"]).optional(),
   AI_MODEL: z.string().min(1).optional(),
   GEMINI_API_KEY: z.string().min(1).optional(),
+  AUTH_SECRET: z.string().min(16).optional(),
   MAX_AGENT_STEPS: z.coerce.number().int().min(1).max(20).default(8),
   MAX_HISTORY_MESSAGES: z.coerce.number().int().min(1).max(100).default(20),
   MAX_OUTPUT_TOKENS: z.coerce.number().int().min(64).max(8192).default(1024),
@@ -59,7 +60,7 @@ export class EnvValidationError extends Error {
  */
 export function parseEnv(rawEnv: Record<string, string | undefined>): AppEnv {
   const normalized: Record<string, string | undefined> = { ...rawEnv };
-  for (const optionalKey of ["AI_PROVIDER", "AI_MODEL", "GEMINI_API_KEY"] as const) {
+  for (const optionalKey of ["AI_PROVIDER", "AI_MODEL", "GEMINI_API_KEY", "AUTH_SECRET"] as const) {
     if (normalized[optionalKey]?.trim() === "") {
       normalized[optionalKey] = undefined;
     }
