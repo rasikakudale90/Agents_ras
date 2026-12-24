@@ -1,4 +1,4 @@
-# Agent Execution Architecture — Agentic To-Do (V1)
+# Agent Execution Architecture — Niyojan (V1)
 
 ## Dependency Flow
 `POST /api/chat` → `runAgentChat` (`src/server/agent/orchestrator.ts`) → Validated Tools (`src/server/agent/tools/*`) → `TaskService` / `ConfirmationService` → Repositories → PostgreSQL

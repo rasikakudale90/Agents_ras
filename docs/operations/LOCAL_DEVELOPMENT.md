@@ -1,4 +1,4 @@
-# Local Development Guide — Agentic To-Do (V1)
+# Local Development Guide — Niyojan (V1)
 
 ## 1. Prerequisites
 - Node.js `v24.x` and npm `11.x`

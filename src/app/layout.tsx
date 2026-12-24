@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tasks Workspace",
-  description: "Dependable task manager with optional natural-language assistant.",
+  title: "Niyojan",
+  description: "Niyojan — dependable task manager with optional natural-language assistant.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

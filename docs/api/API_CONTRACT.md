@@ -1,4 +1,4 @@
-# API Contract — Agentic To-Do (V1)
+# API Contract — Niyojan (V1)
 
 All endpoints live under `/api`, resolve user identity strictly server-side (`getCurrentUser()`), validate inputs with Zod, and return JSON (unless streaming) with the standard error envelope:
 

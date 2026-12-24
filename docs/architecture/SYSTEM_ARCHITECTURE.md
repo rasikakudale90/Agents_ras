@@ -1,4 +1,4 @@
-# System Architecture — Agentic To-Do (V1)
+# System Architecture — Niyojan (V1)
 
 ## Modular Monolith Structure
 The application is a single Next.js App Router TypeScript (strict) modular monolith backed by PostgreSQL and Drizzle ORM.

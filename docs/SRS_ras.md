@@ -1,10 +1,10 @@
 # SOFTWARE REQUIREMENTS SPECIFICATION
-## Agentic To-Do Application — Implementation Baseline for Antigravity
+## Niyojan — Implementation Baseline for Antigravity
 
 | Document property | Value |
 |---|---|
 | Document | `SRS_ras.md` |
-| Product | Agentic To-Do Application (working name; product name not finalized) |
+| Product | Niyojan (V1 — Agentic To-Do Application) |
 | Version | 1.0 — consolidated implementation baseline |
 | Status | **Implementation-ready draft; Product Owner approval required before execution** |
 | Primary audience | Antigravity AI agents, developer, reviewer, Product Owner |

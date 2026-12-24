@@ -1,4 +1,4 @@
-# Project Progress — Agentic To-Do (V1)
+# Project Progress — Niyojan (V1)
 
 **Last updated:** 2026-12-20  
 **Current status:** **V1 Deployed & Live on Vercel + Neon Postgres** (`https://agents-ras.vercel.app`).

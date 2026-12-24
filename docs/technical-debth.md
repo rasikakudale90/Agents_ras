@@ -1,4 +1,4 @@
-# Technical Debt & Pending Tasks — Agentic To-Do (V1)
+# Technical Debt & Pending Tasks — Niyojan (V1)
 
 **Last updated:** 2026-12-20
 

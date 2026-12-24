@@ -77,10 +77,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className="hidden lg:flex lg:w-[68px] lg:shrink-0 lg:flex-col lg:items-center lg:justify-between lg:border-r lg:border-[var(--color-border)] lg:py-4 surface-glass"
       >
         <div className="flex flex-col items-center gap-5">
-          {/* Neutral wordmark mark */}
+          {/* Brand wordmark mark */}
           <Link
             href="/"
-            aria-label="Task workspace home"
+            aria-label="Niyojan home"
+            title="Niyojan"
             className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--color-navy)] text-white shadow-xs transition-transform duration-150 hover:scale-[1.03]"
           >
             <CheckSquare className="h-4.5 w-4.5" strokeWidth={2} />
@@ -148,6 +149,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             ) : null}
             <span className="truncate text-[14px] font-medium tracking-[-0.01em] text-[var(--color-ink)]">
+              <span className="font-semibold text-[var(--color-navy)]">Niyojan</span>
+              <span className="mx-1.5 text-[var(--color-text-secondary)]" aria-hidden="true">
+                ·
+              </span>
               {isAgentRoute ? t.topAssistant : t.topTasks}
             </span>
             <span className="hidden sm:inline-block rounded-full border border-[var(--color-border)] bg-[var(--color-surface-solid)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-text-secondary)]">
@@ -271,8 +276,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Dialog
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
-        title="Workspace Settings"
-        description="Configure assistant availability for this workspace."
+        title="Niyojan Settings"
+        description="Configure assistant availability for your Niyojan workspace."
       >
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-4 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-soft)] p-4">

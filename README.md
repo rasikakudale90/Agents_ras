@@ -1,6 +1,6 @@
-# Agentic To-Do Application (V1)
+# Niyojan (V1)
 
-A Next.js + TypeScript modular monolith task manager with Classic and optional Agentic modes backed by PostgreSQL, Drizzle ORM, and the Vercel AI SDK.
+Niyojan is a Next.js + TypeScript modular monolith task manager with Classic and optional Agentic modes backed by PostgreSQL, Drizzle ORM, and the Vercel AI SDK.
 
 ## Prerequisites
 - Node.js `v24.x` (tested on `v24.19.0`) and npm `11.x`

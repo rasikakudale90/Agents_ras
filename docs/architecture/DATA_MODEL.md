@@ -1,4 +1,4 @@
-# Data Model — Agentic To-Do (V1)
+# Data Model — Niyojan (V1)
 
 All V1 backend tables are implemented in `src/server/db/schema/` with versioned Drizzle SQL migrations in `drizzle/migrations/`.
 

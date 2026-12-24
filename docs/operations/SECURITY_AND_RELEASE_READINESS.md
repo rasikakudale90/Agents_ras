@@ -1,4 +1,4 @@
-# Security, Privacy & Release Readiness Report (V1)
+# Niyojan (V1) — Security, Privacy & Release Readiness Report
 
 **Date:** 2026-12-20  
 **Scope:** Phase 6 Security/Privacy Review & Phase 7 Release Readiness (`SRS_ras.md`)  

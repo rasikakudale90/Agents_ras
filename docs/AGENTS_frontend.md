@@ -1,4 +1,4 @@
-# AGENTS.md — Agentic To-Do Application
+# AGENTS.md — Niyojan (Agentic To-Do Application)
 
 These rules apply to every AI/coding agent working in this repository.
 
