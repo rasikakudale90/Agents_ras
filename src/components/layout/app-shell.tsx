@@ -148,12 +148,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <History className="h-4 w-4" />
               </button>
             ) : null}
-            <span className="truncate text-[14px] font-medium tracking-[-0.01em] text-[var(--color-ink)]">
-              <span className="font-semibold text-[var(--color-navy)]">Niyojan</span>
-              <span className="mx-1.5 text-[var(--color-text-secondary)]" aria-hidden="true">
-                ·
-              </span>
-              {isAgentRoute ? t.topAssistant : t.topTasks}
+            <span className="truncate text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[var(--color-navy)]">
+              Niyojan
             </span>
             <span className="hidden sm:inline-block rounded-full border border-[var(--color-border)] bg-[var(--color-surface-solid)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-text-secondary)]">
               {isAgentRoute ? t.modeAgentic : t.modeClassic}
