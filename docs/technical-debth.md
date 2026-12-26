@@ -13,6 +13,8 @@
 6. **GitHub & Vercel + Neon Deployment:** Closed — pushed to `rasikakudale90/Agents_ras` (`main`) and deployed to `https://agents-ras.vercel.app`.
 7. **Playwright `mobile-chrome` Run & Phase 6/7 SRS Reports:** Closed — `npx playwright test --project=mobile-chrome` passed (`2/2`), and `docs/testing/V1_VERIFICATION_AND_TRACEABILITY.md` + `docs/operations/SECURITY_AND_RELEASE_READINESS.md` were added.
 8. **Niyojan Branding, Spiral Loading Fix, Multilingual Voice Input & Multi-User Auth:** Closed — branded app as **Niyojan**, removed 3D spiral blue-sphere flash, added multilingual Web Speech API voice input (`MicButton`) to Classic & Agentic modes, and implemented PostgreSQL `users` + HMAC-signed HTTP-only sessions + themed `/login` & `/signup`.
+9. **Pre-Commit Preview Cards for `updateTask` & `completeTask`:** Closed — added `payload` (`jsonb`) to `pending_actions` (`0003_fixed_juggernaut.sql` + `42703` fallback), generalized `ConfirmationService` (`requestTaskUpdate`, `requestTaskCompletion`, `confirmAndExecuteAtomically`), gated `updateTask` and `completeTask` behind `AWAITING_CONFIRMATION`, and built `ActionConfirmationCard` with before/after field diffs.
+10. **Distinguishing Details & Clickable Chips in Ambiguity Clarification:** Closed — updated `system-prompt.ts` to require due date, priority, status, and description snippet when clarifying matching or vague/bulk task references, and added clickable clarification chips (`extractClarificationCandidates`) in `AgentWorkspace`.
 
 ---
 
@@ -22,22 +24,16 @@
 2. **Natural Hinglish/Minglish Neural TTS (If Moving Beyond Free Tier):**
    - Browser `speechSynthesis` reads Romanized Hinglish/Minglish using `en-IN` / `hi-IN` device voices. If studio-quality Hinglish/Minglish voice is desired later, add a `/api/tts` route backed by a neural TTS provider (e.g. Sarvam AI, Google Cloud TTS, or ElevenLabs).
 3. **Live Vercel E2E Smoke Test:**
-   - Test `https://agents-ras.vercel.app` manually on mobile & desktop for signup/login, task CRUD, Agent tool calling, delete confirmation, and Voice/Read-Aloud selection (automated `chrome_devtools` timed out awaiting remote debugging approval).
+   - Test `https://agents-ras.vercel.app` manually on mobile & desktop for signup/login, task CRUD, Agent tool calling, delete/update/complete confirmation previews, and Voice/Read-Aloud selection.
 4. **Set Explicit `AUTH_SECRET` in Vercel Environment Variables:**
    - Add a dedicated random 32+ character `AUTH_SECRET` in Vercel so session signing does not rely on the `DATABASE_URL`-derived fallback.
 
 ---
 
-## 3. Upcoming / Pending Work (LinkedIn Feedback & V2 Polish)
-1. **Pre-Commit Preview Card for `updateTask` & `completeTask`:**
-   - *Gap identified:* Currently only `deleteTask` uses `pending_actions` + `DeleteConfirmationCard`; `updateTask` and `completeTask` execute immediately when the target appears unambiguous.
-   - *Improvement:* Show a preview-before-commit card displaying the exact target task(s) and proposed field diff (e.g., new due date or priority) before applying changes.
-2. **Distinguishing Details in Ambiguity Clarification:**
-   - *Gap identified:* When multiple tasks have identical or similar titles (e.g., three `"Call client"` tasks), listing titles alone makes them indistinguishable.
-   - *Improvement:* Update `system-prompt.ts` (and optional clickable clarification chips in chat UI) to always include due date, priority, and a short description snippet when asking the user to pick between matching tasks.
-3. **Safe Bulk / Batch Operations (Post-V1):**
-   - *Gap identified:* V1 intentionally blocks bulk deletes (`deleteTask` accepts a single `id` only) to prevent accidental mass deletion (e.g., *"delete the old ones"*).
-   - *Improvement:* If batch actions are introduced in V2, require listing every matched task with its distinguishing details behind a multi-item confirmation gate.
-4. **Lightweight Classic vs. Agentic Usage Insight (Optional):**
-   - *Gap identified:* No lightweight telemetry exists to see how users split their workflow between Classic Mode and Agentic Mode.
-   - *Improvement:* Optionally record simple, privacy-safe aggregate counts of Classic vs. Agentic task actions if usage insights are needed later.
+## 3. Future / Post-V1 Enhancements (Optional)
+1. **Safe Bulk / Batch Operations (Post-V1):**
+   - *Context:* V1 intentionally keeps `deleteTask`, `updateTask`, and `completeTask` single-task (`id` UUID) to prevent accidental mass changes, and `system-prompt.ts` instructs the agent to list every matched task with distinguishing details when a vague/bulk request arrives.
+   - *Future:* If dedicated batch tools are approved post-V1, place every matched task with its distinguishing details behind a multi-item confirmation gate.
+2. **Lightweight Classic vs. Agentic Usage Insight (Optional):**
+   - *Context:* No aggregate usage dashboard is needed for V1.
+   - *Future:* Optionally record simple, privacy-safe aggregate counts of Classic vs. Agentic task actions if usage insights are needed later.

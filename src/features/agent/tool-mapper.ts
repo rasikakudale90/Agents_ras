@@ -17,13 +17,33 @@ export type ToolActivityStatus =
   | "failed"
   | "awaiting_confirmation";
 
+export type ConfirmationActionType = "DELETE_TASK" | "UPDATE_TASK" | "COMPLETE_TASK";
+
+export interface ConfirmationFieldDiff {
+  field: string;
+  label: string;
+  before: string | null;
+  after: string | null;
+}
+
 export interface PendingConfirmationData {
   confirmationId: string;
+  actionType: ConfirmationActionType;
   taskId: string;
   taskTitle: string;
+  changes?: ConfirmationFieldDiff[];
   status: "AWAITING_CONFIRMATION";
   expiresAt?: string;
   message: string;
+}
+
+export interface ClarificationCandidate {
+  id: string;
+  title: string;
+  priority: string;
+  dueDate: string | null;
+  completed: boolean;
+  description: string | null;
 }
 
 export interface ToolActivityItem {
@@ -40,9 +60,9 @@ const ACTIVE_LABELS: Record<string, string> = {
   createTask: "Creating task",
   getAllTasks: "Searching tasks",
   getTaskById: "Checking task details",
-  updateTask: "Updating task",
+  updateTask: "Preparing update preview",
   deleteTask: "Preparing delete confirmation",
-  completeTask: "Completing task",
+  completeTask: "Preparing completion preview",
   getPendingTasks: "Checking pending tasks",
 };
 
@@ -83,19 +103,89 @@ export function extractPendingConfirmation(output: unknown): PendingConfirmation
     typeof payload.taskId === "string" &&
     typeof payload.taskTitle === "string"
   ) {
+    const rawActionType = payload.actionType;
+    const actionType: ConfirmationActionType =
+      rawActionType === "UPDATE_TASK" || rawActionType === "COMPLETE_TASK"
+        ? rawActionType
+        : "DELETE_TASK";
+
+    const changes = Array.isArray(payload.changes)
+      ? payload.changes.filter(
+          (item): item is ConfirmationFieldDiff =>
+            Boolean(
+              item &&
+                typeof item === "object" &&
+                typeof (item as ConfirmationFieldDiff).field === "string" &&
+                typeof (item as ConfirmationFieldDiff).label === "string",
+            ),
+        )
+      : undefined;
+
     return {
       confirmationId: payload.confirmationId,
+      actionType,
       taskId: payload.taskId,
       taskTitle: payload.taskTitle,
+      changes,
       status: "AWAITING_CONFIRMATION",
       expiresAt: typeof payload.expiresAt === "string" ? payload.expiresAt : undefined,
       message:
         typeof payload.message === "string"
           ? payload.message
-          : "Explicit confirmation is required before deleting this task.",
+          : "Explicit confirmation is required before applying this action.",
     };
   }
   return undefined;
+}
+
+export function extractClarificationCandidates(
+  tools: ToolActivityItem[],
+): ClarificationCandidate[] {
+  const hasMutationOrConfirmation = tools.some(
+    (t) =>
+      t.confirmation ||
+      t.toolName === "createTask" ||
+      t.toolName === "updateTask" ||
+      t.toolName === "completeTask" ||
+      t.toolName === "deleteTask",
+  );
+  if (hasMutationOrConfirmation) return [];
+
+  for (let i = tools.length - 1; i >= 0; i -= 1) {
+    const tool = tools[i];
+    if (!tool || tool.status !== "succeeded") continue;
+    if (tool.toolName !== "getAllTasks" && tool.toolName !== "getPendingTasks") continue;
+
+    const envelope = tool.output as { ok?: unknown; data?: unknown } | undefined;
+    const data = envelope?.ok === true ? envelope.data : tool.output;
+    const rawItems = Array.isArray(data)
+      ? data
+      : data && typeof data === "object" && Array.isArray((data as { items?: unknown }).items)
+        ? (data as { items: unknown[] }).items
+        : [];
+
+    if (rawItems.length >= 2 && rawItems.length <= 6) {
+      return rawItems
+        .filter(
+          (item): item is Record<string, unknown> =>
+            Boolean(
+              item &&
+                typeof item === "object" &&
+                typeof (item as { id?: unknown }).id === "string" &&
+                typeof (item as { title?: unknown }).title === "string",
+            ),
+        )
+        .map((item) => ({
+          id: item.id as string,
+          title: item.title as string,
+          priority: typeof item.priority === "string" ? item.priority : "MEDIUM",
+          dueDate: typeof item.dueDate === "string" ? item.dueDate : null,
+          completed: Boolean(item.completed),
+          description: typeof item.description === "string" ? item.description : null,
+        }));
+    }
+  }
+  return [];
 }
 
 export function extractToolOutputError(output: unknown): string | undefined {
@@ -113,6 +203,12 @@ export function summarizeToolOutput(toolName: string, output: unknown): string {
 
   const confirmation = extractPendingConfirmation(output);
   if (confirmation) {
+    if (confirmation.actionType === "UPDATE_TASK") {
+      return `Preview ready to update "${confirmation.taskTitle}".`;
+    }
+    if (confirmation.actionType === "COMPLETE_TASK") {
+      return `Preview ready to complete "${confirmation.taskTitle}".`;
+    }
     return `Confirmation needed to delete "${confirmation.taskTitle}".`;
   }
 

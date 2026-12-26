@@ -13,6 +13,7 @@ import { buildSystemPrompt } from "@/server/agent/prompts/system-prompt";
 import { createTaskTools } from "@/server/agent/tools";
 import type { DeletionRequestHandler } from "@/server/agent/tools/delete-task.tool";
 import type { ToolTraceService } from "@/server/agent/tracing/tool-trace.service";
+import type { ActionConfirmationHandler } from "@/server/services/confirmation.service";
 import { getEnv, type AppEnv } from "@/server/config/env";
 import type { MessageDTO } from "@/server/domain/conversations/conversation";
 import { ValidationError } from "@/server/domain/shared/errors";
@@ -33,6 +34,7 @@ export interface RunAgentChatOptions {
   readonly modelOverride?: LanguageModel;
   readonly taskServiceOverride?: TaskService;
   readonly deletionHandler?: DeletionRequestHandler;
+  readonly confirmationHandler?: ActionConfirmationHandler;
   readonly conversationService?: ConversationService;
   readonly toolTraceService?: ToolTraceService;
   readonly envOverride?: AppEnv;
@@ -130,6 +132,7 @@ export async function runAgentChat(options: RunAgentChatOptions): Promise<Respon
     context: options.userContext,
     taskService: options.taskServiceOverride,
     deletionHandler: options.deletionHandler,
+    confirmationHandler: options.confirmationHandler,
     onToolDuration: (toolCallId, durationMs) => {
       toolDurations.set(toolCallId, durationMs);
     },

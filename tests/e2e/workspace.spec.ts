@@ -306,4 +306,265 @@ test.describe("Classic & Agentic Workspaces", () => {
     await page.getByRole("button", { name: "Confirm delete" }).click();
     await expect(page.getByText(/Deleted “Prepare release notes”/i)).toBeVisible();
   });
+
+  test("Agentic pre-commit update preview card and ambiguity clarification chips", async ({
+    page,
+    context,
+  }) => {
+    await authenticateContext(context);
+
+    await page.route("**/api/health", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ status: "ok", database: "connected" }),
+      }),
+    );
+
+    await page.route("**/api/conversations", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ items: [] }),
+      }),
+    );
+
+    let chatTurn = 0;
+    await page.route("**/api/conversations/conv-upd", (route) => {
+      const turn1Messages = [
+        {
+          id: "m1",
+          conversationId: "conv-upd",
+          role: "user",
+          parts: [{ type: "text", text: "Update Call client priority" }],
+          status: "completed",
+          createdAt: "2026-12-16T00:00:00.000Z",
+        },
+        {
+          id: "m2",
+          conversationId: "conv-upd",
+          role: "assistant",
+          parts: [
+            {
+              type: "tool-result",
+              toolCallId: "tc-list",
+              toolName: "getAllTasks",
+              output: {
+                ok: true,
+                data: {
+                  items: [
+                    {
+                      id: "11111111-1111-4111-8111-111111111111",
+                      title: "Call client",
+                      priority: "HIGH",
+                      dueDate: null,
+                      completed: false,
+                    },
+                    {
+                      id: "22222222-2222-4222-8222-222222222222",
+                      title: "Call client",
+                      priority: "LOW",
+                      dueDate: null,
+                      completed: false,
+                    },
+                  ],
+                },
+              },
+            },
+            {
+              type: "text",
+              text: "I found two Call client tasks. Which one would you like to update?",
+            },
+          ],
+          status: "completed",
+          createdAt: "2026-12-16T00:00:01.000Z",
+        },
+      ];
+
+      const turn2Messages =
+        chatTurn >= 2
+          ? [
+              ...turn1Messages,
+              {
+                id: "m3",
+                conversationId: "conv-upd",
+                role: "user",
+                parts: [
+                  {
+                    type: "text",
+                    text: 'I mean "Call client" (HIGH, No due date, id: 11111111-1111-4111-8111-111111111111)',
+                  },
+                ],
+                status: "completed",
+                createdAt: "2026-12-16T00:00:02.000Z",
+              },
+              {
+                id: "m4",
+                conversationId: "conv-upd",
+                role: "assistant",
+                parts: [
+                  {
+                    type: "tool-result",
+                    toolCallId: "tc-upd",
+                    toolName: "updateTask",
+                    output: {
+                      ok: true,
+                      data: {
+                        confirmationId: "conf-upd",
+                        actionType: "UPDATE_TASK",
+                        taskId: "11111111-1111-4111-8111-111111111111",
+                        taskTitle: "Call client",
+                        changes: [
+                          {
+                            field: "priority",
+                            label: "Priority",
+                            before: "HIGH",
+                            after: "MEDIUM",
+                          },
+                        ],
+                        status: "AWAITING_CONFIRMATION",
+                        message: "Preview ready",
+                      },
+                    },
+                  },
+                  {
+                    type: "text",
+                    text: "Please review the update preview below.",
+                  },
+                ],
+                status: "completed",
+                createdAt: "2026-12-16T00:00:03.000Z",
+              },
+            ]
+          : turn1Messages;
+
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          conversation: {
+            id: "conv-upd",
+            userId: "00000000-0000-4000-8000-000000000001",
+            title: "Update Call client",
+            createdAt: "2026-12-16T00:00:00.000Z",
+            updatedAt: "2026-12-16T00:00:00.000Z",
+          },
+          messages: turn2Messages,
+        }),
+      });
+    });
+
+    await page.route("**/api/chat", (route) => {
+      chatTurn += 1;
+      if (chatTurn === 1) {
+        const sse =
+          [
+            `data: ${JSON.stringify({ type: "tool-input-available", toolCallId: "tc-list", toolName: "getAllTasks", input: { q: "Call client" } })}`,
+            `data: ${JSON.stringify({
+              type: "tool-output-available",
+              toolCallId: "tc-list",
+              output: {
+                ok: true,
+                data: {
+                  items: [
+                    {
+                      id: "11111111-1111-4111-8111-111111111111",
+                      title: "Call client",
+                      priority: "HIGH",
+                      dueDate: null,
+                      completed: false,
+                    },
+                    {
+                      id: "22222222-2222-4222-8222-222222222222",
+                      title: "Call client",
+                      priority: "LOW",
+                      dueDate: null,
+                      completed: false,
+                    },
+                  ],
+                },
+              },
+            })}`,
+            `data: ${JSON.stringify({ type: "text-delta", id: "txt-1", delta: "I found two Call client tasks. Which one would you like to update?" })}`,
+            "data: [DONE]",
+          ].join("\n\n") + "\n\n";
+
+        return route.fulfill({
+          status: 200,
+          headers: {
+            "Content-Type": "text/event-stream",
+            "X-Conversation-Id": "conv-upd",
+          },
+          body: sse,
+        });
+      }
+
+      const sse =
+        [
+          `data: ${JSON.stringify({ type: "tool-input-available", toolCallId: "tc-upd", toolName: "updateTask", input: { id: "11111111-1111-4111-8111-111111111111", priority: "MEDIUM" } })}`,
+          `data: ${JSON.stringify({
+            type: "tool-output-available",
+            toolCallId: "tc-upd",
+            output: {
+              ok: true,
+              data: {
+                confirmationId: "conf-upd",
+                actionType: "UPDATE_TASK",
+                taskId: "11111111-1111-4111-8111-111111111111",
+                taskTitle: "Call client",
+                changes: [
+                  { field: "priority", label: "Priority", before: "HIGH", after: "MEDIUM" },
+                ],
+                status: "AWAITING_CONFIRMATION",
+                message: "Preview ready",
+              },
+            },
+          })}`,
+          `data: ${JSON.stringify({ type: "text-delta", id: "txt-2", delta: "Please review the update preview below." })}`,
+          "data: [DONE]",
+        ].join("\n\n") + "\n\n";
+
+      return route.fulfill({
+        status: 200,
+        headers: {
+          "Content-Type": "text/event-stream",
+          "X-Conversation-Id": "conv-upd",
+        },
+        body: sse,
+      });
+    });
+
+    await page.route("**/api/confirmations/conf-upd/confirm", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ id: "conf-upd", status: "EXECUTED" }),
+      }),
+    );
+
+    await page.route("**/api/tasks**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ items: [], total: 0, limit: 50, offset: 0 }),
+      }),
+    );
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/agent");
+
+    await page.getByLabel("Message the task assistant").fill("Update Call client priority");
+    await page.getByRole("button", { name: "Send message" }).click();
+
+    // Ambiguity clarification chip renders with distinguishing details
+    const highChip = page.getByRole("button", { name: /Call client · HIGH · No due date/i });
+    await expect(highChip).toBeVisible();
+    await highChip.click();
+
+    // Pre-commit update preview card renders diff and confirms
+    await expect(page.getByText("Preview task update")).toBeVisible();
+    await expect(page.getByText("Priority:")).toBeVisible();
+    await page.getByRole("button", { name: "Confirm update" }).click();
+    await expect(page.getByText(/Updated “Call client”/i)).toBeVisible();
+  });
 });

@@ -29,7 +29,7 @@ function makePendingDTO(status: PendingActionDTO["status"]): PendingActionDTO {
 
 describe("Confirmations REST API", () => {
   it("POST /confirm returns 200 EXECUTED and 409 on replay", async () => {
-    vi.spyOn(pendingActionRepository, "confirmAndDeleteAtomically")
+    vi.spyOn(pendingActionRepository, "confirmAndExecuteAtomically")
       .mockResolvedValueOnce({ outcome: "EXECUTED", action: makePendingDTO("EXECUTED") })
       .mockResolvedValueOnce({ outcome: "ALREADY_CONSUMED" });
 

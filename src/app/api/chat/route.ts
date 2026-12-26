@@ -17,6 +17,7 @@ export async function POST(request: Request): Promise<Response | NextResponse> {
       userContext,
       abortSignal: request.signal,
       deletionHandler: confirmationService,
+      confirmationHandler: confirmationService,
       conversationService,
       toolTraceService,
     });

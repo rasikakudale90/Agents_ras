@@ -34,10 +34,14 @@ function makeInMemoryPendingRepo() {
 
   const repo: PendingActionRepository = {
     async createPendingDeletion(userId, taskId, expiresAt) {
+      return this.createPendingAction(userId, "DELETE_TASK", taskId, expiresAt, null);
+    },
+    async createPendingAction(userId, actionType, taskId, expiresAt, payload = null) {
       const dto: PendingActionDTO = {
         id: CONF_ID,
-        actionType: "DELETE_TASK",
+        actionType,
         resourceId: taskId,
+        payload,
         status: "AWAITING_CONFIRMATION",
         expiresAt: expiresAt.toISOString(),
         consumedAt: null,
@@ -51,6 +55,9 @@ function makeInMemoryPendingRepo() {
       return entry && entry.userId === userId ? entry.dto : null;
     },
     async confirmAndDeleteAtomically(userId, id, now): Promise<AtomicConfirmOutcome> {
+      return this.confirmAndExecuteAtomically(userId, id, now);
+    },
+    async confirmAndExecuteAtomically(userId, id, now): Promise<AtomicConfirmOutcome> {
       const entry = store.get(id);
       if (!entry || entry.userId !== userId) return { outcome: "NOT_FOUND" };
       if (entry.dto.status !== "AWAITING_CONFIRMATION" || entry.dto.consumedAt !== null) {
@@ -142,5 +149,36 @@ describe("ConfirmationService (Safety & Concurrency)", () => {
       code: "CONFIRMATION_EXPIRED",
       statusCode: 410,
     } satisfies Partial<AppError>);
+  });
+
+  it("requestTaskUpdate and requestTaskCompletion build diff previews and execute only on confirm", async () => {
+    const taskRepo = createMockTaskRepo();
+    const taskService = new TaskService(taskRepo);
+    const service = new ConfirmationService(makeInMemoryPendingRepo(), taskService);
+
+    const updatePreview = await service.requestTaskUpdate(
+      TASK_ID,
+      { priority: "HIGH", title: "Updated draft" },
+      USER_A,
+    );
+    expect(updatePreview.actionType).toBe("UPDATE_TASK");
+    expect(updatePreview.status).toBe("AWAITING_CONFIRMATION");
+    expect(updatePreview.changes).toEqual([
+      { field: "title", label: "Title", before: "Old draft", after: "Updated draft" },
+      { field: "priority", label: "Priority", before: "LOW", after: "HIGH" },
+    ]);
+    expect(taskRepo.update).not.toHaveBeenCalled();
+
+    const executedUpdate = await service.confirm(CONF_ID, USER_A);
+    expect(executedUpdate.status).toBe("EXECUTED");
+    expect(executedUpdate.actionType).toBe("UPDATE_TASK");
+
+    const serviceComplete = new ConfirmationService(makeInMemoryPendingRepo(), taskService);
+    const completePreview = await serviceComplete.requestTaskCompletion(TASK_ID, USER_A);
+    expect(completePreview.actionType).toBe("COMPLETE_TASK");
+    expect(completePreview.changes).toEqual([
+      { field: "completed", label: "Status", before: "Pending", after: "Completed" },
+    ]);
+    expect(taskRepo.complete).not.toHaveBeenCalled();
   });
 });

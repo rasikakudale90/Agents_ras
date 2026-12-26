@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  extractClarificationCandidates,
   extractPendingConfirmation,
   extractToolOutputError,
   getToolActiveLabel,
@@ -47,5 +48,47 @@ describe("Agent tool mapper", () => {
         data: { items: [{ id: "1" }, { id: "2" }] },
       }),
     ).toBe("Found 2 matching tasks.");
+  });
+
+  it("extracts UPDATE_TASK and COMPLETE_TASK preview diffs and clarification candidates", () => {
+    const updateOutput = {
+      ok: true,
+      data: {
+        confirmationId: "conf-upd",
+        actionType: "UPDATE_TASK",
+        taskId: "task-1",
+        taskTitle: "Call client",
+        changes: [
+          { field: "priority", label: "Priority", before: "MEDIUM", after: "HIGH" },
+        ],
+        status: "AWAITING_CONFIRMATION",
+        message: "Preview ready",
+      },
+    };
+    const parsed = extractPendingConfirmation(updateOutput);
+    expect(parsed?.actionType).toBe("UPDATE_TASK");
+    expect(parsed?.changes).toHaveLength(1);
+    expect(summarizeToolOutput("updateTask", updateOutput)).toBe(
+      'Preview ready to update "Call client".',
+    );
+
+    const candidates = extractClarificationCandidates([
+      {
+        toolCallId: "tc-list",
+        toolName: "getAllTasks",
+        status: "succeeded",
+        output: {
+          ok: true,
+          data: {
+            items: [
+              { id: "1", title: "Call client", priority: "HIGH", dueDate: null, completed: false },
+              { id: "2", title: "Call client", priority: "LOW", dueDate: "2026-12-27T10:00:00.000Z", completed: false },
+            ],
+          },
+        },
+      },
+    ]);
+    expect(candidates).toHaveLength(2);
+    expect(candidates[0]?.priority).toBe("HIGH");
   });
 });

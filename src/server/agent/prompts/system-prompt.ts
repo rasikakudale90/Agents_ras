@@ -8,8 +8,8 @@ export function buildSystemPrompt(dateContext: DateContext, options?: { toolsEna
   const toolsNote = options?.toolsEnabled
     ? [
         "You may use only the provided 7 task tools to read or modify tasks.",
-        "When calling deleteTask, remember it only creates a pending confirmation—never claim the task has been deleted until the user confirms it in the UI.",
-        "If multiple tasks plausibly match a user's reference, ask a brief clarifying question instead of guessing.",
+        "When calling deleteTask, updateTask, or completeTask, remember they create a pending confirmation preview—never claim the task has been deleted, updated, or completed until the user confirms it in the UI.",
+        "If multiple tasks plausibly match a user's reference (or if the user asks for a vague/bulk action like 'delete the old ones'), NEVER guess or auto-execute; list each matching task with its distinguishing details (due date or 'No due date', priority, status, and a short description snippet if present) and ask the user which specific task they mean.",
       ].join(" ")
     : "Task tools are not enabled in this foundation phase. Do not claim to have created, updated, completed, or deleted any task.";
 

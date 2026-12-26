@@ -202,15 +202,18 @@ export async function streamAgentChat(
   };
 }
 
-export async function confirmDeletionRequest(confirmationId: string): Promise<void> {
+export async function confirmActionRequest(confirmationId: string): Promise<void> {
   await apiFetch(`/api/confirmations/${confirmationId}/confirm`, {
     method: "POST",
   });
   await invalidateAllTaskCaches();
 }
 
-export async function cancelDeletionRequest(confirmationId: string): Promise<void> {
+export async function cancelActionRequest(confirmationId: string): Promise<void> {
   await apiFetch(`/api/confirmations/${confirmationId}/cancel`, {
     method: "POST",
   });
 }
+
+export const confirmDeletionRequest = confirmActionRequest;
+export const cancelDeletionRequest = cancelActionRequest;

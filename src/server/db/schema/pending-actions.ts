@@ -1,4 +1,4 @@
-import { index, pgEnum, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, jsonb, pgEnum, pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 
 export const pendingActionStatusEnum = pgEnum("pending_action_status", [
   "REQUESTED",
@@ -17,6 +17,7 @@ export const pendingActions = pgTable(
     userId: uuid("user_id").notNull(),
     actionType: varchar("action_type", { length: 64 }).notNull(),
     resourceId: uuid("resource_id").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown> | null>(),
     status: pendingActionStatusEnum("status").notNull().default("AWAITING_CONFIRMATION"),
     expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
     consumedAt: timestamp("consumed_at", { withTimezone: true, mode: "date" }),

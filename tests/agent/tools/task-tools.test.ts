@@ -42,16 +42,14 @@ describe("Approved V1 Task Tools", () => {
     expect(Object.keys(tools).sort()).toEqual([...APPROVED_V1_TOOL_NAMES].sort());
   });
 
-  it("executes createTask, getAllTasks, getTaskById, updateTask, completeTask, getPendingTasks via TaskService", async () => {
+  it("executes createTask, getAllTasks, getTaskById, getPendingTasks via TaskService and prepares previews for updateTask & completeTask", async () => {
     const repo = createMockRepo();
     const task = makeTask();
     const page: TaskPage = { items: [task], total: 1, limit: 20, offset: 0, hasMore: false };
 
     vi.mocked(repo.create).mockResolvedValueOnce(task);
     vi.mocked(repo.list).mockResolvedValueOnce(page);
-    vi.mocked(repo.getById).mockResolvedValueOnce(task);
-    vi.mocked(repo.update).mockResolvedValueOnce(makeTask({ priority: "HIGH" }));
-    vi.mocked(repo.complete).mockResolvedValueOnce(makeTask({ completed: true }));
+    vi.mocked(repo.getById).mockResolvedValue(task);
     vi.mocked(repo.getPending).mockResolvedValueOnce([task]);
 
     const service = new TaskService(repo);
@@ -68,10 +66,28 @@ describe("Approved V1 Task Tools", () => {
     expect(fetched).toEqual({ ok: true, data: task });
 
     const updated = await tools.updateTask.execute!({ id: TASK_ID, priority: "HIGH" }, execOpts);
-    expect(updated).toEqual({ ok: true, data: makeTask({ priority: "HIGH" }) });
+    expect(updated).toMatchObject({
+      ok: true,
+      data: {
+        actionType: "UPDATE_TASK",
+        taskId: TASK_ID,
+        status: "AWAITING_CONFIRMATION",
+        changes: [{ field: "priority", label: "Priority", before: "MEDIUM", after: "HIGH" }],
+      },
+    });
+    expect(repo.update).not.toHaveBeenCalled();
 
     const completed = await tools.completeTask.execute!({ id: TASK_ID }, execOpts);
-    expect(completed).toEqual({ ok: true, data: makeTask({ completed: true }) });
+    expect(completed).toMatchObject({
+      ok: true,
+      data: {
+        actionType: "COMPLETE_TASK",
+        taskId: TASK_ID,
+        status: "AWAITING_CONFIRMATION",
+        changes: [{ field: "completed", label: "Status", before: "Pending", after: "Completed" }],
+      },
+    });
+    expect(repo.complete).not.toHaveBeenCalled();
 
     const pending = await tools.getPendingTasks.execute!({ limit: 10 }, execOpts);
     expect(pending).toEqual({ ok: true, data: [task] });

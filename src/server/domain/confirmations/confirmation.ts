@@ -1,3 +1,5 @@
+export type PendingActionType = "DELETE_TASK" | "UPDATE_TASK" | "COMPLETE_TASK";
+
 export type PendingActionStatus =
   | "REQUESTED"
   | "AWAITING_CONFIRMATION"
@@ -7,10 +9,18 @@ export type PendingActionStatus =
   | "EXPIRED"
   | "FAILED";
 
+export interface FieldDiffItem {
+  field: "title" | "description" | "dueDate" | "priority" | "completed";
+  label: string;
+  before: string | null;
+  after: string | null;
+}
+
 export interface PendingActionDTO {
   id: string;
   actionType: string;
   resourceId: string;
+  payload?: Record<string, unknown> | null;
   status: PendingActionStatus;
   expiresAt: string;
   consumedAt: string | null;

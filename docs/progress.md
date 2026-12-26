@@ -45,16 +45,17 @@
   - Fixed 3D spiral loading flash in `agent-workspace.tsx` using a transparent sized spacer.
   - Added multilingual Web Speech API voice input (`MicButton` in `src/components/ui/mic-button.tsx`) to both Agentic (`ChatComposer`) and Classic (`TaskWorkspace` + `TaskFormDialog`) modes.
   - Added multi-user authentication & per-user data isolation (`users` schema, `scrypt` hashing, HMAC-signed HTTP-only session cookies, `/api/auth/*`, themed `/login` & `/signup`, server redirect in `WorkspaceLayout`, Sign Out in `AppShell`, and `42P01` self-healing table fallback).
+  - Added pre-commit preview cards (`ActionConfirmationCard`) for `updateTask` and `completeTask` backed by `pending_actions.payload` (`0003_fixed_juggernaut.sql` + `42703` fallback), plus distinguishing details and clickable clarification chips in `AgentWorkspace` for ambiguous task references.
   - Recorded LinkedIn feedback gaps & upcoming V2 work in `docs/technical-debth.md` and session memory in `docs/repo-memory.md`.
   - Pushed to `https://github.com/rasikakudale90/Agents_ras.git` (`main`) and deployed on Vercel (`https://agents-ras.vercel.app`).
 
 ---
 
 ## 3. Verification Status
-- `npm run typecheck`, `npm run lint`, `npm run build`: **Passed** (verified 2026-12-24).
-- `npm test` (`vitest run`): **71 passed, 3 skipped** (`20` files passed, `2` DB repository files skipped when `TEST_DATABASE_URL` is unset; verified 2026-12-24).
+- `npm run typecheck`, `npm run lint`, `npm run build`: **Passed** (verified 2026-12-26).
+- `npm test` (`vitest run`): **73 passed, 3 skipped** (`20` files passed, `2` DB repository files skipped when `TEST_DATABASE_URL` is unset; verified 2026-12-26).
 - `node scripts/run-db-tests.mjs` (live `agentic_todo_test` PostgreSQL): **3 passed, 0 skipped**.
-- `npx playwright test` (local `next start`, both `chromium` and `mobile-chrome`): **6 passed** (verified 2026-12-24, covering `/login` redirect at `360×800`, Classic CRUD, and Agentic workspace).
+- `npx playwright test` (local `next start`, both `chromium` and `mobile-chrome`): **8 passed** (verified 2026-12-26, covering `/login` redirect at `360×800`, Classic CRUD, Agentic delete confirmation, and pre-commit update preview + ambiguity clarification chips).
 - `src/server/services/**` line coverage (`vitest run --coverage`): **93.67%** (exceeds `80%` target).
 
 ---

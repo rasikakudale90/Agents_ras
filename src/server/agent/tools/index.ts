@@ -1,4 +1,5 @@
 import type { UserContext } from "@/server/domain/tasks/task";
+import type { ActionConfirmationHandler } from "@/server/services/confirmation.service";
 import { taskService as defaultTaskService, type TaskService } from "@/server/services/task.service";
 import { createCompleteTaskTool } from "./complete-task.tool";
 import { createCreateTaskTool } from "./create-task.tool";
@@ -22,6 +23,7 @@ export interface CreateTaskToolsOptions {
   readonly context: UserContext;
   readonly taskService?: TaskService;
   readonly deletionHandler?: DeletionRequestHandler;
+  readonly confirmationHandler?: ActionConfirmationHandler;
   readonly onToolDuration?: (toolCallId: string, durationMs: number) => void;
 }
 
@@ -52,17 +54,25 @@ function withDurationTracking<T extends { execute?: (input: any, options: any) =
  */
 export function createTaskTools(options: CreateTaskToolsOptions) {
   const service = options.taskService ?? defaultTaskService;
+  const confirmationHandler = options.confirmationHandler;
+  const deletionHandler = options.deletionHandler ?? confirmationHandler;
 
   return {
     createTask: withDurationTracking(createCreateTaskTool(service, options.context), options.onToolDuration),
     getAllTasks: withDurationTracking(createGetAllTasksTool(service, options.context), options.onToolDuration),
     getTaskById: withDurationTracking(createGetTaskByIdTool(service, options.context), options.onToolDuration),
-    updateTask: withDurationTracking(createUpdateTaskTool(service, options.context), options.onToolDuration),
-    deleteTask: withDurationTracking(
-      createDeleteTaskTool(service, options.context, options.deletionHandler),
+    updateTask: withDurationTracking(
+      createUpdateTaskTool(service, options.context, confirmationHandler),
       options.onToolDuration,
     ),
-    completeTask: withDurationTracking(createCompleteTaskTool(service, options.context), options.onToolDuration),
+    deleteTask: withDurationTracking(
+      createDeleteTaskTool(service, options.context, deletionHandler),
+      options.onToolDuration,
+    ),
+    completeTask: withDurationTracking(
+      createCompleteTaskTool(service, options.context, confirmationHandler),
+      options.onToolDuration,
+    ),
     getPendingTasks: withDurationTracking(createGetPendingTasksTool(service, options.context), options.onToolDuration),
   };
 }

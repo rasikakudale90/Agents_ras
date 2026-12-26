@@ -8,11 +8,13 @@ import { cn } from "@/lib/utils";
 import { formatFriendlyApiError } from "@/features/shared/api-client";
 import { streamAgentChat } from "@/features/agent/stream-client";
 import {
+  extractClarificationCandidates,
   extractPendingConfirmation,
   extractToolOutputError,
   getToolActiveLabel,
   type ToolActivityItem,
 } from "@/features/agent/tool-mapper";
+import { formatDueDate } from "@/features/tasks/date-format";
 import type { MessageDTO } from "@/features/conversations/types";
 import {
   deleteConversationRequest,
@@ -30,7 +32,7 @@ import { AgentActivityScribble } from "./agent-activity-scribble";
 import { AgentOrbFallback, type AgentOrbState } from "./agent-orb-fallback";
 import { ChatComposer } from "./chat-composer";
 import { ConversationList } from "./conversation-list";
-import { DeleteConfirmationCard } from "./delete-confirmation-card";
+import { ActionConfirmationCard } from "./action-confirmation-card";
 import { QuickPromptTiles } from "./quick-prompt-tiles";
 import { ToolActivityCard } from "./tool-activity-card";
 import { TraceInspectorSheet } from "./trace-inspector-sheet";
@@ -93,6 +95,7 @@ export function AgentWorkspace() {
   const {
     agentAvailable,
     agentEnabled,
+    appTimezone,
     t,
     setSettingsOpen,
     mobileHistoryOpen,
@@ -434,7 +437,16 @@ export function AgentWorkspace() {
               className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6"
             >
               <div className="mx-auto flex w-full max-w-[740px] flex-col gap-4">
-                {messages.map((msg) => (
+                {messages.map((msg, msgIndex) => {
+                  const isLatestAssistant =
+                    !streaming &&
+                    msg.role === "assistant" &&
+                    msgIndex === messages.length - 1;
+                  const clarificationCandidates = isLatestAssistant
+                    ? extractClarificationCandidates(msg.tools)
+                    : [];
+
+                  return (
                   <div
                     key={msg.id}
                     className={cn(
@@ -448,7 +460,7 @@ export function AgentWorkspace() {
                           <React.Fragment key={tool.toolCallId}>
                             <ToolActivityCard item={tool} />
                             {tool.confirmation ? (
-                              <DeleteConfirmationCard confirmation={tool.confirmation} />
+                              <ActionConfirmationCard confirmation={tool.confirmation} />
                             ) : null}
                           </React.Fragment>
                         ))}
@@ -477,13 +489,41 @@ export function AgentWorkspace() {
                       </div>
                     ) : null}
 
+                    {clarificationCandidates.length >= 2 ? (
+                      <div
+                        aria-label="Select a matching task"
+                        className="flex max-w-[600px] flex-wrap gap-1.5 pt-0.5"
+                      >
+                        {clarificationCandidates.map((candidate) => {
+                          const dueLabel =
+                            formatDueDate(candidate.dueDate, appTimezone) ?? "No due date";
+                          const chipLabel = `${candidate.title} · ${candidate.priority} · ${dueLabel}`;
+                          return (
+                            <button
+                              key={candidate.id}
+                              type="button"
+                              onClick={() =>
+                                void sendMessage(
+                                  `I mean "${candidate.title}" (${candidate.priority}, ${dueLabel}, id: ${candidate.id})`,
+                                )
+                              }
+                              className="rounded-full border border-[var(--color-border)] bg-white px-3 py-1.5 text-left text-[12px] font-medium text-[var(--color-ink)] shadow-2xs transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+                            >
+                              {chipLabel}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+
                     {msg.status === "interrupted" ? (
                       <span className="text-[11px] text-[var(--color-text-muted)]">
                         Response stopped
                       </span>
                     ) : null}
                   </div>
-                ))}
+                  );
+                })}
 
                 {chatError ? <InlineError message={chatError} /> : null}
               </div>

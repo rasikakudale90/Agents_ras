@@ -120,6 +120,17 @@ function createInMemoryServices(seedTasks: TaskDTO[] = []) {
       id: "44444444-4444-4000-8000-444444444444",
       actionType: "DELETE_TASK",
       resourceId: taskId,
+      payload: null,
+      status: "AWAITING_CONFIRMATION",
+      expiresAt: expiresAt.toISOString(),
+      consumedAt: null,
+      createdAt: new Date().toISOString(),
+    }),
+    createPendingAction: async (_userId, actionType, taskId, expiresAt, payload = null) => ({
+      id: "44444444-4444-4000-8000-444444444444",
+      actionType,
+      resourceId: taskId,
+      payload,
       status: "AWAITING_CONFIRMATION",
       expiresAt: expiresAt.toISOString(),
       consumedAt: null,
@@ -127,6 +138,7 @@ function createInMemoryServices(seedTasks: TaskDTO[] = []) {
     }),
     getById: async () => null,
     confirmAndDeleteAtomically: async () => ({ outcome: "NOT_FOUND" }),
+    confirmAndExecuteAtomically: async () => ({ outcome: "NOT_FOUND" }),
     cancel: async () => ({ outcome: "NOT_FOUND" }),
   };
 
