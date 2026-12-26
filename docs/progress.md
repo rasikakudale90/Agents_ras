@@ -1,7 +1,7 @@
 # Project Progress — Niyojan (V1)
 
-**Last updated:** 2026-12-20  
-**Current status:** **V1 Deployed & Live on Vercel + Neon Postgres** (`https://agents-ras.vercel.app`).
+**Last updated:** 2026-12-26  
+**Current status:** **Niyojan V1 Deployed & Live on Vercel + Neon Postgres** (`https://agents-ras.vercel.app`, `main` @ `649ed3f`+).
 
 ---
 
@@ -20,7 +20,7 @@
 | `OQ-009` | Design tokens & UI references | Implemented per `docs/designtoken_ai.md`, `docs/frontend_ai.md`, and `docs/dashboar_UI.png` |
 | `OQ-010` | Client data fetching (SWR vs `fetch`) | Adopted `swr` with centralized task cache invalidation across Classic and Agentic modes |
 | `OQ-011` | Deletion policy | Classic uses `DELETE /api/tasks/:id` directly; Agent `deleteTask` uses `pending_actions` |
-| `OQ-012` | Single-user identity | Fixed deterministic local UUID via server helper (`getCurrentUser()`) |
+| `OQ-012` | User identity | Upgraded from V1 deterministic UUID to multi-user email/password auth (`users` table + `scrypt` + HMAC-signed HTTP-only `niyojan_session` cookie via `getCurrentUser()`) |
 
 ---
 
@@ -39,25 +39,27 @@
   - `onAbort` interrupted-stream test (`tests/agent/safety/safety-and-persistence.test.ts`).
   - PostgreSQL integration suite (`tests/integration/repositories/conversation-and-confirmation.test.ts` + `scripts/run-db-tests.mjs`).
   - Phase 6/7 verification & release docs (`docs/testing/V1_VERIFICATION_AND_TRACEABILITY.md`, `docs/operations/SECURITY_AND_RELEASE_READINESS.md`).
-- **Deployment:**
-  - Neon Postgres migrated (`0000` + `0001`).
-  - Pushed to `https://github.com/rasikakudale90/Agents_ras.git` (`main` @ `096e1d5`).
-  - Deployed on Vercel (`https://agents-ras.vercel.app`) with `/api/health` verified `200` (`database: "connected"`).
+- **Deployment & Post-V1 Updates (2026-12-24 – 2026-12-26):**
+  - Neon Postgres migrated (`0000`, `0001`, `0002_safe_hawkeye.sql` for `users`).
+  - Branded app as **Niyojan** across UI (`layout.tsx`, `app-shell.tsx`), `package.json`, `README.md`, and docs; enlarged header title and removed route subtitle.
+  - Fixed 3D spiral loading flash in `agent-workspace.tsx` using a transparent sized spacer.
+  - Added multilingual Web Speech API voice input (`MicButton` in `src/components/ui/mic-button.tsx`) to both Agentic (`ChatComposer`) and Classic (`TaskWorkspace` + `TaskFormDialog`) modes.
+  - Added multi-user authentication & per-user data isolation (`users` schema, `scrypt` hashing, HMAC-signed HTTP-only session cookies, `/api/auth/*`, themed `/login` & `/signup`, server redirect in `WorkspaceLayout`, Sign Out in `AppShell`, and `42P01` self-healing table fallback).
+  - Recorded LinkedIn feedback gaps & upcoming V2 work in `docs/technical-debth.md` and session memory in `docs/repo-memory.md`.
+  - Pushed to `https://github.com/rasikakudale90/Agents_ras.git` (`main`) and deployed on Vercel (`https://agents-ras.vercel.app`).
 
 ---
 
 ## 3. Verification Status
-- `npm run typecheck`, `npm run lint`: **Passed** (verified 2026-12-20).
-- `npm run build`: **Passed** (`096e1d5`).
-- `npm test` (`vitest run`): **62 passed, 3 skipped** (`18` files passed, `2` skipped; verified 2026-12-20).
+- `npm run typecheck`, `npm run lint`, `npm run build`: **Passed** (verified 2026-12-24).
+- `npm test` (`vitest run`): **71 passed, 3 skipped** (`20` files passed, `2` DB repository files skipped when `TEST_DATABASE_URL` is unset; verified 2026-12-24).
 - `node scripts/run-db-tests.mjs` (live `agentic_todo_test` PostgreSQL): **3 passed, 0 skipped**.
-- `npx playwright test --project=chromium`: **2 passed** (`360×800` Classic CRUD + `1440×900` Agentic welcome, mocked stream, and `DeleteConfirmationCard`).
-- `npx playwright test --project=mobile-chrome`: **2 passed** (verified 2026-12-20 against local `next start`).
+- `npx playwright test` (local `next start`, both `chromium` and `mobile-chrome`): **6 passed** (verified 2026-12-24, covering `/login` redirect at `360×800`, Classic CRUD, and Agentic workspace).
 - `src/server/services/**` line coverage (`vitest run --coverage`): **93.67%** (exceeds `80%` target).
 
 ---
 
 ## 4. How to Resume Next Session
-1. Read `docs/progress.md`, `docs/technical-debth.md`, `docs/SRS_ras.md`, and `docs/AGENTS_frontend.md`.
-2. Verify latest Vercel deployment (`https://agents-ras.vercel.app/agent`) on mobile and desktop after `096e1d5`.
-3. Address any items in `docs/technical-debth.md` that Rasika babe wants to prioritize next.
+1. Read `docs/repo-memory.md`, `docs/progress.md`, `docs/technical-debth.md`, and `docs/AGENTS_ras.md`.
+2. Rotate Neon DB password & set `AUTH_SECRET` in Vercel Environment Variables, then spot-check `https://agents-ras.vercel.app/`.
+3. Address any items in `docs/technical-debth.md` (Section 3 LinkedIn feedback / V2 polish) that Rasika babe wants to prioritize next.
