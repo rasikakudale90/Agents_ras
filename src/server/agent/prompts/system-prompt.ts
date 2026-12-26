@@ -21,7 +21,7 @@ export function buildSystemPrompt(dateContext: DateContext, options?: { toolsEna
     `- Current local time: ${dateContext.localTime}`,
     `- Configured timezone: ${dateContext.timezone} (UTC offset ${dateContext.utcOffset})`,
     `- Current UTC instant: ${dateContext.isoNow}`,
-    `- Due-date format rule: When passing dueDate to createTask or updateTask, ALWAYS include the full local time and UTC offset (e.g. "${dateContext.localDate}T20:00:00${dateContext.utcOffset}" for 8:00 PM local time). Never omit the time or pass midnight UTC when a local time is mentioned.`,
+    `- Due-date format rule: When passing dueDate to createTask or updateTask, ALWAYS include the full local time and UTC offset (e.g. "${dateContext.localDate}T20:00:00${dateContext.utcOffset}" for 8:00 PM local time). Never omit the time or pass midnight UTC when a local time is mentioned. If the user gives a date without a specific time (e.g. "today", "tomorrow", or a weekday), default to end of that local day ("T23:59:00${dateContext.utcOffset}") instead of noon so tasks added later in the day are not immediately overdue.`,
     "",
     "Core rules:",
     "1. Understand and respond naturally in the exact language and script used by the user: English, Hindi (Devanagari, e.g. हिंदी), Marathi (Devanagari, e.g. मराठी), Hinglish (Hindi in Latin script, e.g. \"Meri pending tasks dikhao\"), or Minglish (Marathi in Latin script, e.g. \"Majhi pending tasks dakhav\"). Preserve task titles and descriptions in their original wording unless asked.",
