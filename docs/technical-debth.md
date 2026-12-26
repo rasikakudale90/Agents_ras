@@ -15,6 +15,7 @@
 8. **Niyojan Branding, Spiral Loading Fix, Multilingual Voice Input & Multi-User Auth:** Closed — branded app as **Niyojan**, removed 3D spiral blue-sphere flash, added multilingual Web Speech API voice input (`MicButton`) to Classic & Agentic modes, and implemented PostgreSQL `users` + HMAC-signed HTTP-only sessions + themed `/login` & `/signup`.
 9. **Pre-Commit Preview Cards for `updateTask` & `completeTask`:** Closed — added `payload` (`jsonb`) to `pending_actions` (`0003_fixed_juggernaut.sql` + `42703` fallback), generalized `ConfirmationService` (`requestTaskUpdate`, `requestTaskCompletion`, `confirmAndExecuteAtomically`), gated `updateTask` and `completeTask` behind `AWAITING_CONFIRMATION`, and built `ActionConfirmationCard` with before/after field diffs.
 10. **Distinguishing Details & Clickable Chips in Ambiguity Clarification:** Closed — updated `system-prompt.ts` to require due date, priority, status, and description snippet when clarifying matching or vague/bulk task references, and added clickable clarification chips (`extractClarificationCandidates`) in `AgentWorkspace`.
+11. **Date-Only Due-Date Default (`23:59:00`):** Closed — updated `system-prompt.ts` so date-only prompts (`"today"`, `"tomorrow"`, weekday) default to end of local day (`23:59:00` with UTC offset) instead of noon (`12:00 PM`) so evening tasks are not immediately marked overdue.
 
 ---
 

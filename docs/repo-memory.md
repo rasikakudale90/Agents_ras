@@ -24,11 +24,11 @@
   - Themed `/login` & `/signup` pages (`src/components/auth/auth-form.tsx`) matching `src/styles/tokens.css`.
 - **Dual Modes:**
   - **Classic Mode (`/`):** Zero AI dependency; task CRUD, search/filter/sort, mobile filter sheet, `SpeakerButton` read-aloud, `MicButton` voice command/draft + title dictation (`src/lib/speech.ts`).
-  - **Agentic Mode (`/agent`):** Bounded loop (`MAX_AGENT_STEPS=8`), 7 Zod-validated tools (`createTask`, `getAllTasks`, `getTaskById`, `updateTask`, `deleteTask`, `completeTask`, `getPendingTasks`), `ActionConfirmationCard` pre-commit previews (`pending_actions` with `payload` for `deleteTask`, `updateTask`, `completeTask`), clickable ambiguity clarification chips, `ToolActivityCard`, `TraceInspectorSheet`, 5-language support (EN, HI, MR, Hinglish, Minglish), `MicButton` voice input, and Three.js glossy blue spiral (`AgentOrbScene` with transparent spacer `loading` state).
+  - **Agentic Mode (`/agent`):** Bounded loop (`MAX_AGENT_STEPS=8`), 7 Zod-validated tools (`createTask`, `getAllTasks`, `getTaskById`, `updateTask`, `deleteTask`, `completeTask`, `getPendingTasks`), `ActionConfirmationCard` pre-commit previews (`pending_actions` with `payload` for `deleteTask`, `updateTask`, `completeTask`), clickable ambiguity clarification chips, `23:59:00` end-of-day default for date-only prompts (`system-prompt.ts`), `ToolActivityCard`, `TraceInspectorSheet`, 5-language support (EN, HI, MR, Hinglish, Minglish), `MicButton` voice input, and Three.js glossy blue spiral (`AgentOrbScene` with transparent spacer `loading` state).
 
 ---
 
-## 3. Verified Baseline (2026-12-26)
+## 3. Verified Baseline (2026-12-26, `main` @ `4806f0e`)
 - `npm run typecheck`, `npm run lint`, `npm run build`: **Passed**.
 - `npm test` (`vitest run`): **73 passed, 3 skipped** (`20` files passed, `2` DB repo files skipped without `TEST_DATABASE_URL`).
 - `npx playwright test` (local `next start`): **8 passed** (`chromium` + `mobile-chrome`, covering `/login` redirect, Classic CRUD, Agentic delete confirmation, and pre-commit update preview + ambiguity clarification chips).

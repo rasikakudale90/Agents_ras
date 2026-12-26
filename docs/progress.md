@@ -45,9 +45,10 @@
   - Fixed 3D spiral loading flash in `agent-workspace.tsx` using a transparent sized spacer.
   - Added multilingual Web Speech API voice input (`MicButton` in `src/components/ui/mic-button.tsx`) to both Agentic (`ChatComposer`) and Classic (`TaskWorkspace` + `TaskFormDialog`) modes.
   - Added multi-user authentication & per-user data isolation (`users` schema, `scrypt` hashing, HMAC-signed HTTP-only session cookies, `/api/auth/*`, themed `/login` & `/signup`, server redirect in `WorkspaceLayout`, Sign Out in `AppShell`, and `42P01` self-healing table fallback).
-  - Added pre-commit preview cards (`ActionConfirmationCard`) for `updateTask` and `completeTask` backed by `pending_actions.payload` (`0003_fixed_juggernaut.sql` + `42703` fallback), plus distinguishing details and clickable clarification chips in `AgentWorkspace` for ambiguous task references.
+  - Added pre-commit preview cards (`ActionConfirmationCard`) for `updateTask` and `completeTask` backed by `pending_actions.payload` (`0003_fixed_juggernaut.sql` + `42703` fallback), plus distinguishing details and clickable clarification chips in `AgentWorkspace` for ambiguous task references (`ee909f9`).
+  - Updated `system-prompt.ts` due-date rule so date-only prompts (`"today"`, `"tomorrow"`, weekday) default to `23:59:00` local time instead of noon (`4806f0e`).
   - Recorded LinkedIn feedback gaps & upcoming V2 work in `docs/technical-debth.md` and session memory in `docs/repo-memory.md`.
-  - Pushed to `https://github.com/rasikakudale90/Agents_ras.git` (`main`) and deployed on Vercel (`https://agents-ras.vercel.app`).
+  - Pushed to `https://github.com/rasikakudale90/Agents_ras.git` (`main` @ `4806f0e`) and deployed on Vercel (`https://agents-ras.vercel.app`).
 
 ---
 
